@@ -1,0 +1,9 @@
+[package]
+name = "shared-db"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+shared-config = { path = "../shared-config" }
+sqlx.workspace = true

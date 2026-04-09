@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widget chat browser</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff7ef;
+        --panel: rgba(255, 255, 255, 0.94);
+        --panel-strong: #ffffff;
+        --panel-muted: #f8efe5;
+        --border: rgba(25, 31, 44, 0.1);
+        --text: #191f2c;
+        --muted: #617089;
+        --accent: #ff6a3d;
+        --accent-strong: #d74b25;
+        --ink: #182033;
+        --ink-soft: #26324d;
+        --success: #12715b;
+        --shadow:
+          0 30px 80px rgba(17, 24, 39, 0.14),
+          0 1px 0 rgba(17, 24, 39, 0.05);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        color: var(--text);
+        font-family:
+          "Avenir Next",
+          "Segoe UI",
+          "Helvetica Neue",
+          sans-serif;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at top left, rgba(255, 106, 61, 0.24), transparent 32%),
+          radial-gradient(circle at bottom right, rgba(24, 32, 51, 0.12), transparent 30%),
+          linear-gradient(180deg, #fffaf4 0%, var(--bg) 100%);
+      }
+
+      body.embed-mode {
+        display: block;
+        padding: 0;
+        background: transparent;
+      }
+
+      .widget-shell {
+        position: relative;
+        width: min(460px, 100%);
+        display: grid;
+        gap: 16px;
+      }
+
+      body.embed-mode .widget-shell {
+        width: 100%;
+        gap: 0;
+      }
+
+      .widget-shell::before {
+        content: "";
+        position: absolute;
+        inset: -16px;
+        border-radius: 34px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 106, 61, 0.18), transparent 34%),
+          linear-gradient(160deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+        pointer-events: none;
+      }
+
+      body.embed-mode .widget-shell::before {
+        display: none;
+      }
+
+      .widget-card {
+        position: relative;
+        z-index: 1;
+        border-radius: 28px;
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      body.embed-mode .widget-card {
+        border-radius: 24px;
+        border-color: rgba(25, 31, 44, 0.1);
+        box-shadow:
+          0 16px 36px rgba(17, 24, 39, 0.1),
+          0 1px 0 rgba(17, 24, 39, 0.04);
+      }
+
+      .widget-head {
+        display: grid;
+        gap: 14px;
+        padding: 22px 22px 18px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 161, 120, 0.38), transparent 34%),
+          linear-gradient(180deg, #fff4eb 0%, rgba(255, 255, 255, 0.92) 100%);
+        border-bottom: 1px solid rgba(25, 31, 44, 0.08);
+      }
+
+      .head-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-badge {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 16px;
+        background: linear-gradient(155deg, var(--accent), var(--accent-strong));
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .brand-copy strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .brand-copy span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(24, 32, 51, 0.08);
+        color: var(--ink);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--success);
+      }
+
+      .status-dot.warning {
+        background: #f59e0b;
+      }
+
+      .status-dot.muted {
+        background: #94a3b8;
+      }
+
+      .head-copy {
+        margin: 0;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+
+      .head-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(24, 32, 51, 0.08);
+        color: var(--ink);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .widget-body {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .banner {
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(24, 32, 51, 0.06);
+        color: var(--ink-soft);
+        line-height: 1.55;
+      }
+
+      .banner.critical {
+        background: rgba(220, 38, 38, 0.1);
+        color: #991b1b;
+      }
+
+      .banner.success {
+        background: rgba(18, 113, 91, 0.12);
+        color: #0f5b4a;
+      }
+
+      .spotlight {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #fffaf6 0%, #fff2eb 100%);
+        border: 1px solid rgba(255, 106, 61, 0.14);
+      }
+
+      .spotlight-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .spotlight-header strong {
+        font-size: 0.96rem;
+      }
+
+      .spotlight-header span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .carousel {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(228px, 1fr);
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .product-card {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 20px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(24, 32, 51, 0.08);
+      }
+
+      .product-art {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 16px;
+        background:
+          linear-gradient(135deg, rgba(255, 106, 61, 0.18), rgba(24, 32, 51, 0.08)),
+          #f1f4f9;
+      }
+
+      .product-art img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .product-copy {
+        display: grid;
+        gap: 8px;
+      }
+
+      .product-copy h3,
+      .product-copy h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .product-copy p,
+      .product-copy small {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .product-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .action-link,
+      .ghost-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .action-link {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .ghost-link {
+        background: rgba(24, 32, 51, 0.06);
+        color: var(--ink);
+      }
+
+      .transcript {
+        display: grid;
+        gap: 12px;
+        min-height: 240px;
+        max-height: 360px;
+        overflow: auto;
+        padding-right: 4px;
+      }
+
+      .message-row {
+        display: flex;
+      }
+
+      .message-row.me {
+        justify-content: flex-end;
+      }
+
+      .message-bubble {
+        display: grid;
+        gap: 10px;
+        max-width: 86%;
+        padding: 14px 16px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid rgba(24, 32, 51, 0.08);
+      }
+
+      .message-row.me .message-bubble {
+        background: linear-gradient(160deg, var(--ink), #25324e);
+        color: #ffffff;
+      }
+
+      .bubble-label {
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .message-row.me .bubble-label,
+      .message-row.me .message-text {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .message-text {
+        margin: 0;
+        white-space: pre-wrap;
+        line-height: 1.6;
+      }
+
+      .composer {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 22px;
+        background: var(--panel-muted);
+      }
+
+      .composer textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--text);
+        resize: vertical;
+        font: inherit;
+      }
+
+      .composer-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .composer-note {
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 0.9rem;
+      }
+
+      .button,
+      .button-ghost {
+        appearance: none;
+        border: 0;
+        border-radius: 16px;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          opacity 120ms ease,
+          background 120ms ease;
+      }
+
+      .button {
+        background: linear-gradient(160deg, var(--accent), var(--accent-strong));
+        color: #ffffff;
+      }
+
+      .button-ghost {
+        background: rgba(24, 32, 51, 0.08);
+        color: var(--ink);
+      }
+
+      .button:hover,
+      .button-ghost:hover {
+        transform: translateY(-1px);
+      }
+
+      .button:disabled,
+      .button-ghost:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+      }
+
+      .empty-state {
+        padding: 18px;
+        border-radius: 18px;
+        border: 1px dashed rgba(24, 32, 51, 0.15);
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .insight-card,
+      .attachment-card {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 18px;
+        background: #ffffff;
+        border: 1px solid rgba(24, 32, 51, 0.08);
+      }
+
+      .insight-card strong,
+      .attachment-card strong {
+        font-size: 0.95rem;
+      }
+
+      .insight-meta,
+      .attachment-meta,
+      .upload-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .insight-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(255, 106, 61, 0.12);
+        color: var(--accent-strong);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .recommendation-list,
+      .attachment-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .upload-row input[type="file"] {
+        max-width: 100%;
+      }
+
+      .mono {
+        font-family:
+          "SFMono-Regular",
+          ui-monospace,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+      }
+    </style>
+  </head>
+  <body class="__WIDGET_BODY_CLASS__">
+    <script id="bootstrap-data" type="application/json">
+      __BOOTSTRAP_JSON__
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <main class="widget-shell">
+      <section class="widget-card">
+        <header class="widget-head">
+          <div class="head-row">
+            <div class="brand-mark">
+              <div class="brand-badge">Z</div>
+              <div class="brand-copy">
+                <strong>Zero chat widget</strong>
+                <span id="shop-label">Sto inizializzando lo shop...</span>
+              </div>
+            </div>
+
+            <div class="status-pill">
+              <span class="status-dot" id="status-dot"></span>
+              <span id="status-copy">Booting</span>
+            </div>
+          </div>
+
+          <p class="head-copy">
+            Chat browser-side collegata alle conversazioni del backend. Quando l'operatore invia
+            una product card, qui appare subito lo spotlight con carousel, link PDP e add-to-cart.
+          </p>
+
+          <div class="head-meta">
+            <span class="meta-chip mono" id="conversation-chip">Conversation n/d</span>
+            <span class="meta-chip mono" id="customer-chip">Customer anonimo</span>
+          </div>
+        </header>
+
+        <div class="widget-body">
+          <div class="banner" id="context-banner">
+            Sto risolvendo il contesto widget e lo session token.
+          </div>
+
+          <section class="spotlight" id="spotlight-panel">
+            <div class="empty-state">
+              Nessun prodotto in evidenza. Appena l'operatore invia un product push vedrai qui la
+              card singola o un carousel di prodotti.
+            </div>
+          </section>
+
+          <section class="spotlight">
+            <div class="spotlight-header">
+              <strong>AI radar</strong>
+              <span id="intent-chip">Intent n/d</span>
+            </div>
+            <div id="ai-panel-body">
+              <div class="empty-state">
+                Appena la conversazione ha abbastanza contesto, qui compaiono intent e prodotti
+                suggeriti dal backend AI.
+              </div>
+            </div>
+          </section>
+
+          <section class="spotlight" id="session-products-panel" hidden>
+            <div class="spotlight-header">
+              <strong>Consigliati per questa sessione</strong>
+              <span id="session-products-chip">0 prodotti</span>
+            </div>
+            <div id="session-products-body">
+              <div class="empty-state">
+                Appena visiti prodotti, fai ricerche o aggiungi articoli al carrello, qui trovi i
+                suggerimenti live basati sulla sessione storefront corrente.
+              </div>
+            </div>
+          </section>
+
+          <section class="transcript" id="transcript">
+            <div class="empty-state">
+              Sto preparando la conversazione. Se e' la prima apertura verra' creata una nuova
+              sessione widget.
+            </div>
+          </section>
+
+          <form class="composer" id="message-form">
+            <textarea
+              id="message-body"
+              placeholder="Scrivi qui il messaggio del customer..."
+            ></textarea>
+            <div class="composer-actions">
+              <span class="composer-note">
+                La sessione widget viene persistita in <span class="mono">localStorage</span> per
+                questo shop.
+              </span>
+              <div class="upload-row">
+                <input id="attachment-file" type="file" />
+                <button class="button-ghost" id="send-attachment" type="button">
+                  Invia file
+                </button>
+                <button class="button-ghost" id="reset-session" type="button">
+                  Nuova sessione
+                </button>
+                <button class="button" id="send-message" type="submit">Invia</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const bootstrap = JSON.parse(
+        document.getElementById("bootstrap-data").textContent.trim(),
+      );
+
+      const UUID_PATTERN =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const POLL_INTERVAL_MS = 8000;
+      const REALTIME_REFRESH_SKEW_MS = 60000;
+      const SESSION_RECOMMENDATION_REFRESH_MS = 6000;
+
+      const state = {
+        shopId: bootstrap.shop_id || "",
+        shopDomain: bootstrap.shop_domain || "",
+        customerId: "",
+        conversationId: "",
+        sessionToken: "",
+        messages: [],
+        lastReadMessageId: "",
+        ai: {
+          loading: false,
+          lastConversationKey: "",
+          intent: null,
+          suggestions: null,
+        },
+        sessionSuggestions: {
+          loading: false,
+          lastSessionKey: "",
+          lastLoadedAt: 0,
+          response: null,
+        },
+        pollHandle: null,
+        realtimeConnected: false,
+        realtimeClient: null,
+        realtimeChannel: null,
+        realtimeAccessToken: "",
+        realtimeExpiresAt: "",
+        realtimeRefreshHandle: null,
+        creating: false,
+        sending: false,
+        sendingAttachment: false,
+        embed: Boolean(bootstrap.embed),
+      };
+
+      const elements = {
+        shopLabel: document.getElementById("shop-label"),
+        statusDot: document.getElementById("status-dot"),
+        statusCopy: document.getElementById("status-copy"),
+        conversationChip: document.getElementById("conversation-chip"),
+        customerChip: document.getElementById("customer-chip"),
+        contextBanner: document.getElementById("context-banner"),
+        spotlightPanel: document.getElementById("spotlight-panel"),
+        intentChip: document.getElementById("intent-chip"),
+        aiPanelBody: document.getElementById("ai-panel-body"),
+        sessionProductsPanel: document.getElementById("session-products-panel"),
+        sessionProductsChip: document.getElementById("session-products-chip"),
+        sessionProductsBody: document.getElementById("session-products-body"),
+        transcript: document.getElementById("transcript"),
+        messageForm: document.getElementById("message-form"),
+        messageBody: document.getElementById("message-body"),
+        attachmentFile: document.getElementById("attachment-file"),
+        sendAttachment: document.getElementById("send-attachment"),
+        resetSession: document.getElementById("reset-session"),
+        sendMessage: document.getElementById("send-message"),
+      };
+
+      function normalizeUuid(value) {
+        const normalized = String(value || "").trim();
+        return UUID_PATTERN.test(normalized) ? normalized : "";
+      }
+
+      function storageKey() {
+        const base = state.shopDomain || state.shopId || "unknown";
+        return "zero-widget-session::" + base;
+      }
+
+      function saveSession() {
+        if (!state.shopId || !state.conversationId || !state.sessionToken) {
+          return;
+        }
+        const payload = {
+          shopId: state.shopId,
+          shopDomain: state.shopDomain,
+          customerId: state.customerId,
+          conversationId: state.conversationId,
+          sessionToken: state.sessionToken,
+        };
+        window.localStorage.setItem(storageKey(), JSON.stringify(payload));
+      }
+
+      function clearStoredSession() {
+        window.localStorage.removeItem(storageKey());
+      }
+
+      function loadStoredSession() {
+        try {
+          const raw = window.localStorage.getItem(storageKey());
+          return raw ? JSON.parse(raw) : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function queryParams() {
+        return new URLSearchParams(window.location.search);
+      }
+
+      function hydrateSessionState() {
+        const params = queryParams();
+        const stored = loadStoredSession();
+
+        const explicitConversationId = String(bootstrap.conversation_id || params.get("conversation_id") || "").trim();
+        const explicitSessionToken = String(bootstrap.session_token || params.get("session_token") || "").trim();
+
+        if (explicitConversationId && explicitSessionToken) {
+          state.conversationId = explicitConversationId;
+          state.sessionToken = explicitSessionToken;
+        } else if (stored?.conversationId && stored?.sessionToken) {
+          state.conversationId = stored.conversationId;
+          state.sessionToken = stored.sessionToken;
+        }
+
+        const explicitCustomerId = normalizeUuid(
+          bootstrap.customer_id || params.get("customer_id") || "",
+        );
+        state.customerId = explicitCustomerId || normalizeUuid(stored?.customerId || "");
+      }
+
+      function setBanner(message, tone) {
+        elements.contextBanner.className = "banner" + (tone ? " " + tone : "");
+        elements.contextBanner.textContent = message;
+      }
+
+      function setStatus(status, toneClass) {
+        elements.statusCopy.textContent = status;
+        elements.statusDot.className = "status-dot";
+        if (toneClass) {
+          elements.statusDot.classList.add(toneClass);
+        }
+      }
+
+      function updateHeaderMeta() {
+        elements.shopLabel.textContent =
+          state.shopDomain || bootstrap.shop_lookup?.message || "Shop non disponibile";
+        elements.conversationChip.textContent = state.conversationId
+          ? "Conversation " + state.conversationId.slice(0, 8)
+          : "Conversation n/d";
+        elements.customerChip.textContent = state.customerId
+          ? "Customer " + state.customerId.slice(0, 8)
+          : "Customer anonimo";
+      }
+
+      function formatDate(value) {
+        if (!value) {
+          return "n/d";
+        }
+        try {
+          return new Intl.DateTimeFormat("it-IT", {
+            dateStyle: "short",
+            timeStyle: "short",
+          }).format(new Date(value));
+        } catch (error) {
+          return value;
+        }
+      }
+
+      function formatPrice(item) {
+        const minAmount = item?.price?.min_amount;
+        const maxAmount = item?.price?.max_amount;
+        const currencyCode = item?.price?.currency_code || "EUR";
+        if (typeof minAmount !== "number" && typeof maxAmount !== "number") {
+          return "Prezzo non disponibile";
+        }
+
+        const formatter = new Intl.NumberFormat("it-IT", {
+          style: "currency",
+          currency: currencyCode,
+          maximumFractionDigits: 2,
+        });
+
+        const start = formatter.format(typeof minAmount === "number" ? minAmount : maxAmount);
+        const end = formatter.format(typeof maxAmount === "number" ? maxAmount : minAmount);
+        return start === end ? start : start + " - " + end;
+      }
+
+      function numericVariantId(value) {
+        const normalized = String(value || "").trim();
+        if (!normalized) {
+          return null;
+        }
+        const match = normalized.match(/(\d+)(?!.*\d)/);
+        return match ? match[1] : null;
+      }
+
+      function cartUrl(item) {
+        if (!state.shopDomain) {
+          return null;
+        }
+        const variantId = numericVariantId(
+          item?.add_to_cart?.shopify_variant_id || item?.variant?.shopify_variant_id,
+        );
+        if (!variantId) {
+          return null;
+        }
+        return "https://" + state.shopDomain + "/cart/" + variantId + ":1";
+      }
+
+      function createProductCard(item) {
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        const art = document.createElement("div");
+        art.className = "product-art";
+        if (item.image_url) {
+          const image = document.createElement("img");
+          image.src = item.image_url;
+          image.alt = item.title || "Product image";
+          art.appendChild(image);
+        }
+        card.appendChild(art);
+
+        const copy = document.createElement("div");
+        copy.className = "product-copy";
+        const title = document.createElement("h4");
+        title.textContent = item.title || "Prodotto";
+        copy.appendChild(title);
+
+        const detail = document.createElement("p");
+        detail.textContent = [item.vendor, item.category].filter(Boolean).join(" · ") || "Product card";
+        copy.appendChild(detail);
+
+        const price = document.createElement("small");
+        price.textContent = formatPrice(item);
+        copy.appendChild(price);
+        card.appendChild(copy);
+
+        const actions = document.createElement("div");
+        actions.className = "product-actions";
+
+        if (item.view_product_url) {
+          const pdp = document.createElement("a");
+          pdp.className = "ghost-link";
+          pdp.href = item.view_product_url;
+          pdp.target = state.embed ? "_top" : "_blank";
+          if (!state.embed) {
+            pdp.rel = "noreferrer";
+          }
+          pdp.textContent = "Apri PDP";
+          actions.appendChild(pdp);
+        }
+
+        const addToCartUrl = cartUrl(item);
+        if (addToCartUrl) {
+          const cart = document.createElement("a");
+          cart.className = "action-link";
+          cart.href = addToCartUrl;
+          cart.target = state.embed ? "_top" : "_blank";
+          if (!state.embed) {
+            cart.rel = "noreferrer";
+          }
+          cart.textContent = "Aggiungi al carrello";
+          actions.appendChild(cart);
+        }
+
+        if (actions.childNodes.length) {
+          card.appendChild(actions);
+        }
+
+        return card;
+      }
+
+      function productItems(message) {
+        const payload = message?.payload;
+        if (!payload || payload.kind !== "product_cards" || !Array.isArray(payload.items)) {
+          return [];
+        }
+        return payload.items;
+      }
+
+      function latestProductMessage() {
+        for (let index = state.messages.length - 1; index >= 0; index -= 1) {
+          const message = state.messages[index];
+          if (message.message_type === "product_cards" && productItems(message).length) {
+            return message;
+          }
+        }
+        return null;
+      }
+
+      function formatBytes(value) {
+        if (typeof value !== "number" || Number.isNaN(value)) {
+          return "n/d";
+        }
+        if (value < 1024) {
+          return value + " B";
+        }
+        if (value < 1024 * 1024) {
+          return (value / 1024).toFixed(1) + " KB";
+        }
+        return (value / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function latestMessageId() {
+        return state.messages.length ? state.messages[state.messages.length - 1].id : "none";
+      }
+
+      function hasChatSessionContent() {
+        return Array.isArray(state.messages) && state.messages.length > 0;
+      }
+
+      function hasSessionSuggestionActivity() {
+        const result = state.sessionSuggestions.response?.result;
+        const recommendations = Array.isArray(result?.recommendations)
+          ? result.recommendations
+          : [];
+        return Boolean(
+          recommendations.length ||
+            String(result?.query_text || "").trim() ||
+            (state.sessionSuggestions.loading && result),
+        );
+      }
+
+      function attachmentFingerprint() {
+        let count = 0;
+        let latestUpdatedAt = "none";
+
+        state.messages.forEach((message) => {
+          if (!Array.isArray(message.attachments)) {
+            return;
+          }
+
+          message.attachments.forEach((attachment) => {
+            count += 1;
+            const version =
+              attachment.updated_at || attachment.created_at || attachment.id || "none";
+            if (version > latestUpdatedAt) {
+              latestUpdatedAt = version;
+            }
+          });
+        });
+
+        return count + ":" + latestUpdatedAt;
+      }
+
+      function conversationAiKey() {
+        return latestMessageId() + ":" + attachmentFingerprint();
+      }
+
+      function attachmentPreview(attachment) {
+        return (
+          attachment?.payload?.processing?.response?.normalized_text ||
+          attachment?.payload?.processing?.response?.extracted_text ||
+          ""
+        );
+      }
+
+      function appendAttachmentCards(bubble, message) {
+        if (!Array.isArray(message.attachments) || !message.attachments.length) {
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "attachment-list";
+
+        message.attachments.forEach((attachment) => {
+          const card = document.createElement("div");
+          card.className = "attachment-card";
+
+          const name = document.createElement("strong");
+          name.textContent = attachment.file_name || "Attachment";
+          card.appendChild(name);
+
+          const meta = document.createElement("div");
+          meta.className = "attachment-meta";
+          [
+            attachment.mime_type,
+            formatBytes(attachment.size_bytes),
+            attachment?.payload?.processing?.status || "processing pending",
+          ]
+            .filter(Boolean)
+            .forEach((value) => {
+              const chip = document.createElement("span");
+              chip.className = "meta-chip";
+              chip.textContent = value;
+              meta.appendChild(chip);
+            });
+          card.appendChild(meta);
+
+          const preview = attachmentPreview(attachment);
+          if (preview) {
+            const text = document.createElement("p");
+            text.className = "message-text";
+            text.textContent = preview;
+            card.appendChild(text);
+          }
+
+          if (attachment.signed_download_url) {
+            const link = document.createElement("a");
+            link.className = "ghost-link";
+            link.href = attachment.signed_download_url;
+            link.target = state.embed ? "_top" : "_blank";
+            if (!state.embed) {
+              link.rel = "noreferrer";
+            }
+            link.textContent = "Scarica file";
+            card.appendChild(link);
+          }
+
+          list.appendChild(card);
+        });
+
+        bubble.appendChild(list);
+      }
+
+      function renderAiPanel() {
+        elements.aiPanelBody.innerHTML = "";
+        const intentResult = state.ai.intent?.result;
+        const suggestionResult = state.ai.suggestions?.result;
+        elements.intentChip.className = "insight-chip";
+
+        if (!state.conversationId) {
+          elements.intentChip.textContent = "Intent n/d";
+          elements.aiPanelBody.innerHTML =
+            '<div class="empty-state">La sezione AI si attiva appena la conversazione e\' inizializzata.</div>';
+          return;
+        }
+
+        if (state.ai.loading) {
+          elements.intentChip.textContent = "Analisi in corso";
+          elements.aiPanelBody.innerHTML =
+            '<div class="empty-state">Sto aggiornando intent e suggerimenti AI per questa conversazione.</div>';
+          return;
+        }
+
+        if (intentResult) {
+          elements.intentChip.textContent =
+            intentResult.primary_intent +
+            " · " +
+            Number(intentResult.confidence || 0).toFixed(2);
+        } else {
+          elements.intentChip.textContent = "Intent non disponibile";
+        }
+
+        if (!suggestionResult) {
+          elements.aiPanelBody.innerHTML =
+            '<div class="empty-state">Nessun suggerimento AI disponibile per il contesto corrente.</div>';
+          return;
+        }
+
+        const header = document.createElement("div");
+        header.className = "insight-meta";
+        [
+          "query: " + (suggestionResult.query_text || "n/d"),
+          suggestionResult.primary_intent,
+          "confidence " + Number(suggestionResult.intent_confidence || 0).toFixed(2),
+        ]
+          .filter(Boolean)
+          .forEach((value) => {
+            const chip = document.createElement("span");
+            chip.className = "meta-chip";
+            chip.textContent = value;
+            header.appendChild(chip);
+          });
+        elements.aiPanelBody.appendChild(header);
+
+        if (!Array.isArray(suggestionResult.recommendations) || !suggestionResult.recommendations.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "La AI non ha trovato prodotti coerenti con il contesto della chat.";
+          elements.aiPanelBody.appendChild(empty);
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "recommendation-list";
+
+        suggestionResult.recommendations.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "insight-card";
+
+          if (item.image_url) {
+            const art = document.createElement("div");
+            art.className = "product-art";
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.title || "Immagine prodotto";
+            art.appendChild(image);
+            card.appendChild(art);
+          }
+
+          const top = document.createElement("div");
+          top.className = "spotlight-header";
+          const title = document.createElement("strong");
+          title.textContent = item.title || "Prodotto consigliato";
+          top.appendChild(title);
+          const score = document.createElement("span");
+          score.className = "insight-chip";
+          score.textContent = "score " + Number(item.score || 0).toFixed(2);
+          top.appendChild(score);
+          card.appendChild(top);
+
+          const reason = document.createElement("p");
+          reason.className = "head-copy";
+          reason.textContent =
+            item.reasons?.length
+              ? item.reasons.join(" · ")
+              : "Suggerimento AI generato dal backend.";
+          card.appendChild(reason);
+
+          const actions = document.createElement("div");
+          actions.className = "product-actions";
+          if (item.online_store_url) {
+            const pdp = document.createElement("a");
+            pdp.className = "ghost-link";
+            pdp.href = item.online_store_url;
+            pdp.target = state.embed ? "_top" : "_blank";
+            if (!state.embed) {
+              pdp.rel = "noreferrer";
+            }
+            pdp.textContent = "Apri PDP";
+            actions.appendChild(pdp);
+          }
+
+          const cartVariantId = numericVariantId(item.primary_variant_id);
+          if (cartVariantId && state.shopDomain) {
+            const cart = document.createElement("a");
+            cart.className = "action-link";
+            cart.href = "https://" + state.shopDomain + "/cart/" + cartVariantId + ":1";
+            cart.target = state.embed ? "_top" : "_blank";
+            if (!state.embed) {
+              cart.rel = "noreferrer";
+            }
+            cart.textContent = "Aggiungi al carrello";
+            actions.appendChild(cart);
+          }
+
+          if (actions.childNodes.length) {
+            card.appendChild(actions);
+          }
+
+          list.appendChild(card);
+        });
+
+        elements.aiPanelBody.appendChild(list);
+      }
+
+      function renderSessionSuggestions() {
+        const shouldShowPanel = Boolean(state.sessionToken) && hasSessionSuggestionActivity();
+        elements.sessionProductsPanel.hidden = !shouldShowPanel;
+        if (!shouldShowPanel) {
+          return;
+        }
+
+        elements.sessionProductsBody.innerHTML = "";
+        elements.sessionProductsChip.textContent = "0 prodotti";
+
+        const result = state.sessionSuggestions.response?.result;
+        const recommendations = Array.isArray(result?.recommendations)
+          ? result.recommendations
+          : [];
+        if (state.sessionSuggestions.loading && !recommendations.length) {
+          elements.sessionProductsChip.textContent = "Aggiornamento";
+          elements.sessionProductsBody.innerHTML =
+            '<div class="empty-state">Sto sincronizzando i prodotti suggeriti in base alle azioni sul sito.</div>';
+          return;
+        }
+
+        const visibleRecommendations = recommendations.slice(0, 3);
+        elements.sessionProductsChip.textContent = visibleRecommendations.length
+          ? visibleRecommendations.length + " prodotti"
+          : "0 prodotti";
+
+        if (!visibleRecommendations.length) {
+          elements.sessionProductsBody.innerHTML =
+            '<div class="empty-state">Nessun suggerimento storefront disponibile: visita un prodotto, fai una ricerca o prova un add-to-cart per alimentare la sessione.</div>';
+          return;
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "insight-meta";
+        [
+          "query: " + (result.query_text || "n/d"),
+          result.primary_intent,
+          "confidence " + Number(result.intent_confidence || 0).toFixed(2),
+        ]
+          .filter(Boolean)
+          .forEach((value) => {
+            const chip = document.createElement("span");
+            chip.className = "meta-chip";
+            chip.textContent = value;
+            meta.appendChild(chip);
+          });
+        elements.sessionProductsBody.appendChild(meta);
+
+        const list = document.createElement("div");
+        list.className = "recommendation-list";
+
+        visibleRecommendations.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "insight-card";
+
+          if (item.image_url) {
+            const art = document.createElement("div");
+            art.className = "product-art";
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.title || "Immagine prodotto";
+            art.appendChild(image);
+            card.appendChild(art);
+          }
+
+          const top = document.createElement("div");
+          top.className = "spotlight-header";
+          const title = document.createElement("strong");
+          title.textContent = item.title || "Prodotto suggerito";
+          top.appendChild(title);
+          const score = document.createElement("span");
+          score.className = "insight-chip";
+          score.textContent = "score " + Number(item.score || 0).toFixed(2);
+          top.appendChild(score);
+          card.appendChild(top);
+
+          const reason = document.createElement("p");
+          reason.className = "head-copy";
+          reason.textContent =
+            item.reasons?.length
+              ? item.reasons.join(" · ")
+              : "Suggerimento calcolato sulle azioni recenti nel sito.";
+          card.appendChild(reason);
+
+          const actions = document.createElement("div");
+          actions.className = "product-actions";
+          if (item.online_store_url) {
+            const pdp = document.createElement("a");
+            pdp.className = "ghost-link";
+            pdp.href = item.online_store_url;
+            pdp.target = state.embed ? "_top" : "_blank";
+            if (!state.embed) {
+              pdp.rel = "noreferrer";
+            }
+            pdp.textContent = "Apri PDP";
+            actions.appendChild(pdp);
+          }
+
+          const cartVariantId = numericVariantId(item.primary_variant_id);
+          if (cartVariantId && state.shopDomain) {
+            const cart = document.createElement("a");
+            cart.className = "action-link";
+            cart.href = "https://" + state.shopDomain + "/cart/" + cartVariantId + ":1";
+            cart.target = state.embed ? "_top" : "_blank";
+            if (!state.embed) {
+              cart.rel = "noreferrer";
+            }
+            cart.textContent = "Aggiungi al carrello";
+            actions.appendChild(cart);
+          }
+
+          if (actions.childNodes.length) {
+            card.appendChild(actions);
+          }
+
+          list.appendChild(card);
+        });
+
+        elements.sessionProductsBody.appendChild(list);
+      }
+
+      async function refreshSessionSuggestions(options = {}) {
+        if (!state.shopId || !state.sessionToken) {
+          state.sessionSuggestions.response = null;
+          state.sessionSuggestions.loading = false;
+          state.sessionSuggestions.lastSessionKey = "";
+          state.sessionSuggestions.lastLoadedAt = 0;
+          renderSessionSuggestions();
+          return;
+        }
+
+        const sessionKey = state.shopId + ":" + state.sessionToken;
+        const now = Date.now();
+        if (
+          !options.force &&
+          state.sessionSuggestions.lastSessionKey === sessionKey &&
+          now - state.sessionSuggestions.lastLoadedAt < SESSION_RECOMMENDATION_REFRESH_MS
+        ) {
+          renderSessionSuggestions();
+          return;
+        }
+
+        const hadResponse = Boolean(state.sessionSuggestions.response?.result);
+        state.sessionSuggestions.loading = !options.silent || !hadResponse;
+        if (state.sessionSuggestions.loading) {
+          renderSessionSuggestions();
+        }
+
+        try {
+          state.sessionSuggestions.response = await apiRequest(
+            "/ai/widget/session-recommendations",
+          );
+          state.sessionSuggestions.lastSessionKey = sessionKey;
+          state.sessionSuggestions.lastLoadedAt = Date.now();
+        } catch (error) {
+          if (!hadResponse) {
+            state.sessionSuggestions.response = null;
+          }
+          if (!options.silent) {
+            setBanner(
+              "Suggerimenti session-based non disponibili: " +
+                ((error && error.message) || error || "errore sconosciuto"),
+              "critical",
+            );
+          }
+        } finally {
+          state.sessionSuggestions.loading = false;
+          renderSessionSuggestions();
+        }
+      }
+
+      function renderSpotlight() {
+        elements.spotlightPanel.innerHTML = "";
+        const message = latestProductMessage();
+
+        if (!message) {
+          elements.spotlightPanel.innerHTML =
+            '<div class="empty-state">Nessun prodotto in evidenza. Appena l\'operatore invia un product push vedrai qui la card singola o un carousel di prodotti.</div>';
+          return;
+        }
+
+        const header = document.createElement("div");
+        header.className = "spotlight-header";
+        const title = document.createElement("strong");
+        title.textContent = "Spotlight prodotto";
+        header.appendChild(title);
+        const meta = document.createElement("span");
+        meta.textContent = productItems(message).length > 1 ? "Carousel live" : "Card singola";
+        header.appendChild(meta);
+        elements.spotlightPanel.appendChild(header);
+
+        if (message.body_text) {
+          const intro = document.createElement("p");
+          intro.className = "head-copy";
+          intro.textContent = message.body_text;
+          elements.spotlightPanel.appendChild(intro);
+        }
+
+        const carousel = document.createElement("div");
+        carousel.className = "carousel";
+        productItems(message).forEach((item) => {
+          carousel.appendChild(createProductCard(item));
+        });
+        elements.spotlightPanel.appendChild(carousel);
+      }
+
+      function renderTranscript() {
+        elements.transcript.innerHTML = "";
+        if (!state.messages.length) {
+          elements.transcript.innerHTML =
+            '<div class="empty-state">La conversazione e\' vuota. Invia il primo messaggio dal widget o dalla dashboard admin.</div>';
+          return;
+        }
+
+        state.messages.forEach((message) => {
+          const isMe = message.sender_type === "customer";
+          const row = document.createElement("div");
+          row.className = "message-row" + (isMe ? " me" : "");
+
+          const bubble = document.createElement("div");
+          bubble.className = "message-bubble";
+
+          const label = document.createElement("div");
+          label.className = "bubble-label";
+          label.textContent =
+            (isMe ? "Tu" : "Operatore") + " · " + formatDate(message.sent_at);
+          bubble.appendChild(label);
+
+          if (message.body_text) {
+            const text = document.createElement("p");
+            text.className = "message-text";
+            text.textContent = message.body_text;
+            bubble.appendChild(text);
+          }
+
+          const items = productItems(message);
+          if (items.length) {
+            const carousel = document.createElement("div");
+            carousel.className = "carousel";
+            items.forEach((item) => {
+              carousel.appendChild(createProductCard(item));
+            });
+            bubble.appendChild(carousel);
+          }
+
+          appendAttachmentCards(bubble, message);
+
+          if (
+            !message.body_text &&
+            !items.length &&
+            (!Array.isArray(message.attachments) || !message.attachments.length)
+          ) {
+            const fallback = document.createElement("p");
+            fallback.className = "message-text";
+            fallback.textContent = "Messaggio " + message.message_type;
+            bubble.appendChild(fallback);
+          }
+
+          row.appendChild(bubble);
+          elements.transcript.appendChild(row);
+        });
+
+        elements.transcript.scrollTop = elements.transcript.scrollHeight;
+      }
+
+      async function widgetHeaders(includeJsonBody) {
+        const headers = {
+          Accept: "application/json",
+          "x-actor-type": "widget",
+          "x-shop-id": state.shopId,
+        };
+
+        if (includeJsonBody) {
+          headers["Content-Type"] = "application/json";
+        }
+        if (state.sessionToken) {
+          headers["x-widget-session-token"] = state.sessionToken;
+        }
+        if (state.customerId) {
+          headers["x-customer-id"] = state.customerId;
+        }
+        return headers;
+      }
+
+      async function apiRequest(path, options = {}) {
+        const response = await fetch(path, {
+          method: options.method || "GET",
+          headers: await widgetHeaders(Boolean(options.body)),
+          credentials: "same-origin",
+          body: options.body ? JSON.stringify(options.body) : undefined,
+        });
+
+        const bodyText = await response.text();
+        let payload = {};
+        try {
+          payload = bodyText ? JSON.parse(bodyText) : {};
+        } catch (error) {
+          payload = bodyText;
+        }
+
+        if (!response.ok) {
+          const error = new Error(
+            typeof payload === "string"
+              ? payload
+              : payload.error || payload.message || "request failed",
+          );
+          error.status = response.status;
+          error.payload = payload;
+          throw error;
+        }
+
+        return payload;
+      }
+
+      async function apiFormRequest(path, formData) {
+        const response = await fetch(path, {
+          method: "POST",
+          headers: await widgetHeaders(false),
+          credentials: "same-origin",
+          body: formData,
+        });
+
+        const bodyText = await response.text();
+        let payload = {};
+        try {
+          payload = bodyText ? JSON.parse(bodyText) : {};
+        } catch (error) {
+          payload = bodyText;
+        }
+
+        if (!response.ok) {
+          const error = new Error(
+            typeof payload === "string"
+              ? payload
+              : payload.error || payload.message || "request failed",
+          );
+          error.status = response.status;
+          error.payload = payload;
+          throw error;
+        }
+
+        return payload;
+      }
+
+      function canUseSupabaseRealtime() {
+        return Boolean(
+          bootstrap.realtime?.enabled &&
+            bootstrap.realtime?.project_url &&
+            bootstrap.realtime?.anon_key &&
+            window.supabase &&
+            typeof window.supabase.createClient === "function",
+        );
+      }
+
+      function clearRealtimeRefresh() {
+        if (state.realtimeRefreshHandle) {
+          window.clearTimeout(state.realtimeRefreshHandle);
+          state.realtimeRefreshHandle = null;
+        }
+      }
+
+      function scheduleRealtimeRefresh() {
+        clearRealtimeRefresh();
+
+        const expiresAt = new Date(state.realtimeExpiresAt || "").getTime();
+        if (!Number.isFinite(expiresAt)) {
+          return;
+        }
+
+        const delay = Math.max(5000, expiresAt - Date.now() - REALTIME_REFRESH_SKEW_MS);
+        state.realtimeRefreshHandle = window.setTimeout(async () => {
+          try {
+            await refreshRealtimeSession();
+          } catch (error) {
+            state.realtimeConnected = false;
+            setStatus("Online", "");
+          }
+        }, delay);
+      }
+
+      function ensureRealtimeClient() {
+        if (state.realtimeClient || !canUseSupabaseRealtime()) {
+          return state.realtimeClient;
+        }
+
+        state.realtimeClient = window.supabase.createClient(
+          bootstrap.realtime.project_url,
+          bootstrap.realtime.anon_key,
+          {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false,
+            },
+          },
+        );
+        return state.realtimeClient;
+      }
+
+      async function refreshRealtimeSession() {
+        if (!canUseSupabaseRealtime() || !state.conversationId) {
+          return null;
+        }
+
+        const target = new URL(
+          bootstrap.realtime.token_endpoint || "/realtime/session",
+          window.location.origin,
+        );
+        target.searchParams.set("conversation_id", state.conversationId);
+        const session = await apiRequest(target.pathname + target.search);
+        state.realtimeAccessToken = String(session.access_token || "").trim();
+        state.realtimeExpiresAt = String(session.expires_at || "").trim();
+
+        const client = ensureRealtimeClient();
+        if (
+          client?.realtime &&
+          typeof client.realtime.setAuth === "function" &&
+          state.realtimeAccessToken
+        ) {
+          client.realtime.setAuth(state.realtimeAccessToken);
+        }
+
+        scheduleRealtimeRefresh();
+        return session;
+      }
+
+      async function createConversation() {
+        if (state.creating) {
+          return;
+        }
+
+        state.creating = true;
+        setStatus("Creo sessione", "warning");
+        setBanner("Sto creando una nuova sessione widget per questo shop.", "");
+
+        try {
+          const response = await apiRequest("/conversations", {
+            method: "POST",
+            body: {
+              subject: "Website chat",
+              conversation_payload: {
+                source: "browser_widget",
+                entry_url: bootstrap.entry_url || window.location.href,
+                user_agent: navigator.userAgent,
+              },
+            },
+          });
+
+          state.conversationId = response.conversation?.id || "";
+          state.sessionToken = response.widget_session_token || "";
+          saveSession();
+          updateHeaderMeta();
+          setStatus("Online", "");
+          setBanner("Sessione widget inizializzata correttamente.", "success");
+        } finally {
+          state.creating = false;
+        }
+      }
+
+      async function ensureConversation(forceReset) {
+        if (forceReset) {
+          state.conversationId = "";
+          state.messages = [];
+          state.ai.lastConversationKey = "";
+          state.ai.intent = null;
+          state.ai.suggestions = null;
+          state.sessionSuggestions.response = null;
+          state.sessionSuggestions.loading = false;
+          state.sessionSuggestions.lastLoadedAt = 0;
+          state.sessionSuggestions.lastSessionKey = "";
+          clearStoredSession();
+        }
+
+        if (!state.shopId) {
+          throw new Error("missing shop_id context");
+        }
+
+        if (state.conversationId && state.sessionToken) {
+          updateHeaderMeta();
+          return;
+        }
+
+        await createConversation();
+      }
+
+      async function markReadIfNeeded() {
+        if (!state.conversationId || !state.messages.length) {
+          return;
+        }
+        const latestMessage = state.messages[state.messages.length - 1];
+        if (!latestMessage || latestMessage.id === state.lastReadMessageId) {
+          return;
+        }
+
+        try {
+          await apiRequest("/conversations/" + encodeURIComponent(state.conversationId) + "/read", {
+            method: "POST",
+            body: {
+              last_read_message_id: latestMessage.id,
+            },
+          });
+          state.lastReadMessageId = latestMessage.id;
+        } catch (error) {
+          // Ignore read-marker noise.
+        }
+      }
+
+      async function loadMessages(silent) {
+        if (!state.conversationId) {
+          return;
+        }
+
+        try {
+          const messages = await apiRequest(
+            "/conversations/" + encodeURIComponent(state.conversationId) + "/messages?limit=100",
+          );
+          state.messages = Array.isArray(messages) ? messages : [];
+          renderSpotlight();
+          renderAiPanel();
+          renderSessionSuggestions();
+          renderTranscript();
+          await markReadIfNeeded();
+          await refreshAiInsights({ force: !silent, silent });
+          await refreshSessionSuggestions({ force: !silent, silent });
+          if (!silent) {
+            setStatus("Online", "");
+          }
+        } catch (error) {
+          if (error.status === 403 || error.status === 404) {
+            clearStoredSession();
+            await ensureConversation(true);
+            await loadMessages(false);
+            return;
+          }
+          setStatus("Errore", "warning");
+          setBanner(
+            "Non riesco a caricare il transcript del widget: " + (error.message || error),
+            "critical",
+          );
+        }
+      }
+
+      async function refreshAiInsights(options = {}) {
+        if (!state.conversationId) {
+          state.ai.lastConversationKey = "";
+          state.ai.intent = null;
+          state.ai.suggestions = null;
+          renderAiPanel();
+          return;
+        }
+
+        const conversationKey = state.conversationId + ":" + conversationAiKey();
+        if (!options.force && state.ai.lastConversationKey === conversationKey) {
+          renderAiPanel();
+          return;
+        }
+
+        state.ai.loading = true;
+        renderAiPanel();
+
+        const [intentResult, suggestionResult] = await Promise.allSettled([
+          apiRequest("/ai/conversations/" + encodeURIComponent(state.conversationId) + "/intent"),
+          apiRequest(
+            "/ai/conversations/" + encodeURIComponent(state.conversationId) + "/suggestions",
+          ),
+        ]);
+
+        state.ai.intent = intentResult.status === "fulfilled" ? intentResult.value : null;
+        state.ai.suggestions =
+          suggestionResult.status === "fulfilled" ? suggestionResult.value : null;
+        state.ai.loading = false;
+
+        if (intentResult.status === "fulfilled" || suggestionResult.status === "fulfilled") {
+          state.ai.lastConversationKey = conversationKey;
+        }
+
+        if (
+          intentResult.status === "rejected" &&
+          suggestionResult.status === "rejected" &&
+          !options.silent
+        ) {
+          setBanner(
+            "Aggiornamento AI fallito: " +
+              ((suggestionResult.reason && suggestionResult.reason.message) ||
+                (intentResult.reason && intentResult.reason.message) ||
+                "errore sconosciuto"),
+            "critical",
+          );
+        }
+
+        renderAiPanel();
+      }
+
+      async function sendMessage(event) {
+        event.preventDefault();
+
+        const bodyText = String(elements.messageBody.value || "").trim();
+        if (!bodyText) {
+          setBanner("Scrivi un messaggio prima di inviare.", "critical");
+          return;
+        }
+        if (!state.conversationId) {
+          setBanner("La sessione widget non e' pronta.", "critical");
+          return;
+        }
+        if (state.sending) {
+          return;
+        }
+
+        state.sending = true;
+        elements.sendMessage.disabled = true;
+        setStatus("Invio", "warning");
+
+        try {
+          await apiRequest(
+            "/conversations/" + encodeURIComponent(state.conversationId) + "/messages",
+            {
+              method: "POST",
+              body: {
+                body_text: bodyText,
+              },
+            },
+          );
+          elements.messageBody.value = "";
+          setStatus("Online", "");
+          setBanner("Messaggio inviato. Il transcript si aggiorna automaticamente.", "success");
+          await loadMessages(true);
+        } catch (error) {
+          setStatus("Errore", "warning");
+          setBanner("Invio messaggio fallito: " + (error.message || error), "critical");
+        } finally {
+          state.sending = false;
+          elements.sendMessage.disabled = false;
+        }
+      }
+
+      async function sendAttachment() {
+        if (!state.conversationId) {
+          setBanner("La sessione widget non e' pronta.", "critical");
+          return;
+        }
+        const file = elements.attachmentFile.files && elements.attachmentFile.files[0];
+        if (!file) {
+          setBanner("Scegli un file prima di inviare l'attachment.", "critical");
+          return;
+        }
+        if (state.sendingAttachment) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.set("file", file);
+        formData.set("file_name", file.name);
+        if (file.type) {
+          formData.set("mime_type", file.type);
+        }
+        const bodyText = String(elements.messageBody.value || "").trim();
+        if (bodyText) {
+          formData.set("body_text", bodyText);
+        }
+
+        state.sendingAttachment = true;
+        elements.sendAttachment.disabled = true;
+        setStatus("Upload", "warning");
+
+        try {
+          await apiFormRequest(
+            "/conversations/" + encodeURIComponent(state.conversationId) + "/messages/attachment",
+            formData,
+          );
+          elements.attachmentFile.value = "";
+          elements.messageBody.value = "";
+          setStatus("Online", "");
+          setBanner("Attachment inviato. Appena l'analisi documento termina, lo vedrai nel transcript.", "success");
+          await loadMessages(true);
+        } catch (error) {
+          setStatus("Errore", "warning");
+          setBanner("Invio attachment fallito: " + (error.message || error), "critical");
+        } finally {
+          state.sendingAttachment = false;
+          elements.sendAttachment.disabled = false;
+        }
+      }
+
+      async function stopRealtime() {
+        clearRealtimeRefresh();
+        if (state.realtimeClient && state.realtimeChannel) {
+          try {
+            await state.realtimeClient.removeChannel(state.realtimeChannel);
+          } catch (error) {
+            // Ignore channel disposal noise during widget teardown.
+          }
+          state.realtimeChannel = null;
+        }
+        state.realtimeConnected = false;
+      }
+
+      async function startRealtime() {
+        await stopRealtime();
+
+        if (!canUseSupabaseRealtime() || !state.conversationId) {
+          return false;
+        }
+
+        try {
+          await refreshRealtimeSession();
+          const client = ensureRealtimeClient();
+          if (!client) {
+            return false;
+          }
+
+          const channel = client
+            .channel("conversation:" + state.conversationId)
+            .on(
+              "postgres_changes",
+              {
+                event: "*",
+                schema: "public",
+                table: "messages",
+                filter: "conversation_id=eq." + state.conversationId,
+              },
+              async () => {
+                state.realtimeConnected = true;
+                setStatus("Live", "");
+                await loadMessages(true);
+              },
+            )
+            .on(
+              "postgres_changes",
+              {
+                event: "*",
+                schema: "public",
+                table: "attachments",
+                filter: "conversation_id=eq." + state.conversationId,
+              },
+              async () => {
+                state.realtimeConnected = true;
+                setStatus("Live", "");
+                await loadMessages(true);
+              },
+            );
+
+          state.realtimeChannel = channel;
+          channel.subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              state.realtimeConnected = true;
+              setStatus("Live", "");
+              return;
+            }
+
+            if (
+              status === "CHANNEL_ERROR" ||
+              status === "TIMED_OUT" ||
+              status === "CLOSED"
+            ) {
+              state.realtimeConnected = false;
+              setStatus("Online", "");
+            }
+          });
+
+          return true;
+        } catch (error) {
+          state.realtimeConnected = false;
+          setStatus("Online", "");
+          return false;
+        }
+      }
+
+      function startPolling() {
+        if (state.pollHandle) {
+          window.clearInterval(state.pollHandle);
+        }
+        state.pollHandle = window.setInterval(() => {
+          if (!state.realtimeConnected) {
+            loadMessages(true);
+            return;
+          }
+          refreshSessionSuggestions({ silent: true });
+        }, POLL_INTERVAL_MS);
+      }
+
+      async function resetSession() {
+        clearStoredSession();
+        state.conversationId = "";
+        state.messages = [];
+        state.lastReadMessageId = "";
+        state.ai.lastConversationKey = "";
+        state.ai.intent = null;
+        state.ai.suggestions = null;
+        state.sessionSuggestions.response = null;
+        state.sessionSuggestions.loading = false;
+        state.sessionSuggestions.lastLoadedAt = 0;
+        state.sessionSuggestions.lastSessionKey = "";
+        renderSpotlight();
+        renderAiPanel();
+        renderSessionSuggestions();
+        renderTranscript();
+        await ensureConversation(true);
+        await loadMessages(false);
+        await startRealtime();
+      }
+
+      async function boot() {
+        hydrateSessionState();
+        updateHeaderMeta();
+        renderAiPanel();
+        renderSessionSuggestions();
+
+        if (!state.shopId) {
+          setStatus("Shop mancante", "warning");
+          setBanner(
+            bootstrap.shop_lookup?.message ||
+              "Serve almeno shop o shop_id per inizializzare il widget browser.",
+            "critical",
+          );
+          renderTranscript();
+          renderAiPanel();
+          renderSessionSuggestions();
+          return;
+        }
+
+        try {
+          await ensureConversation(false);
+          updateHeaderMeta();
+          setStatus("Online", "");
+          setBanner(
+            "Widget pronto. La sessione e' persistita per questo browser e shop.",
+            "success",
+          );
+          await loadMessages(false);
+          await startRealtime();
+          startPolling();
+        } catch (error) {
+          setStatus("Errore", "warning");
+          setBanner("Bootstrap widget fallito: " + (error.message || error), "critical");
+        }
+      }
+
+      elements.messageForm.addEventListener("submit", sendMessage);
+      elements.sendAttachment.addEventListener("click", () => {
+        sendAttachment();
+      });
+      elements.messageBody.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+          sendMessage(event);
+        }
+      });
+      elements.resetSession.addEventListener("click", () => {
+        resetSession();
+      });
+      window.addEventListener("beforeunload", () => {
+        stopRealtime();
+      });
+
+      boot();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "8be367830dc4cdbdc9cd2e19cb8beabc"
+name = "Zero Chat"
+application_url = "https://7efe-87-20-68-240.ngrok-free.app"
+embedded = true
+handle = "zero-chat"
+
+[build]
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2026-01"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "customer_read_draft_orders,customer_read_orders,customer_write_orders,read_customers,read_draft_orders,read_order_edits,read_orders,read_product_listings,read_products,write_customers,write_draft_orders,write_order_edits,write_orders,write_product_listings,write_products"
+optional_scopes = [ ]
+use_legacy_install_flow = false
+
+[auth]
+redirect_urls = [ ]

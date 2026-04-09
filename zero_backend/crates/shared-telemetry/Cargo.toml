@@ -1,0 +1,12 @@
+[package]
+name = "shared-telemetry"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+shared-config = { path = "../shared-config" }
+
+sentry.workspace = true
+sentry-tracing.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

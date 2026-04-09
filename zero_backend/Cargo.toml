@@ -1,0 +1,46 @@
+[workspace]
+members = [
+    "apps/backend-api-rust",
+    "apps/backend-worker-rust",
+    "crates/shared-domain",
+    "crates/shared-config",
+    "crates/shared-telemetry",
+    "crates/shared-db",
+    "crates/shared-redis",
+    "crates/shared-shopify",
+    "crates/shared-ai-clients",
+]
+default-members = [
+    "apps/backend-api-rust",
+    "apps/backend-worker-rust",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+
+[workspace.dependencies]
+aes-gcm = "0.10.3"
+anyhow = "1.0.97"
+async-trait = "0.1.89"
+base64 = "0.22.1"
+chrono = { version = "0.4.40", features = ["clock", "serde"] }
+dotenvy = "0.15.7"
+hex = "0.4.3"
+hmac = "0.12.1"
+redis = { version = "0.27.6", features = ["aio", "tokio-comp"] }
+reqwest = { version = "0.12.14", default-features = false, features = ["json", "rustls-tls"] }
+rocket = { version = "0.5.1", features = ["json"] }
+sentry = { version = "0.36.0", default-features = false, features = ["backtrace", "contexts", "panic", "reqwest", "rustls"] }
+sentry-tracing = "0.36.0"
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.140"
+sha2 = "0.10.8"
+sqlx = { version = "0.8.3", features = ["runtime-tokio-rustls", "postgres", "chrono", "uuid", "json", "macros"] }
+thiserror = "2.0.12"
+tokio = { version = "1.44.1", features = ["macros", "rt-multi-thread", "signal", "time"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter", "fmt", "json"] }
+url = "2.5.4"
+uuid = { version = "1.16.0", features = ["serde", "v4"] }

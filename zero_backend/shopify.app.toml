@@ -1,0 +1,25 @@
+# `shopify app config link` aggiorna automaticamente questo file con i valori
+# reali dell'app Shopify collegata. I placeholder servono solo come bootstrap.
+client_id = "replace-with-your-client-id"
+name = "Zero Chat"
+handle = "zero-chat"
+application_url = "https://your-public-app-url.example.com"
+embedded = true
+web_directories = ["."]
+extension_directories = ["extensions"]
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+[access_scopes]
+scopes = "read_products,read_customers,write_customers"
+use_legacy_install_flow = true
+
+[auth]
+redirect_urls = [
+  "https://your-public-app-url.example.com/auth/shopify/callback"
+]
+
+[webhooks]
+api_version = "2025-10"

@@ -1,0 +1,3786 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="shopify-api-key" content="__SHOPIFY_API_KEY__" />
+    <title>Shopify Admin - Console conversazioni</title>
+    <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+    <script type="module" src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3f7;
+        --bg-accent: #fff0e7;
+        --surface: rgba(255, 255, 255, 0.96);
+        --surface-strong: #ffffff;
+        --surface-muted: #f6f8fb;
+        --border: rgba(18, 31, 53, 0.1);
+        --text: #172033;
+        --muted: #5f6980;
+        --accent: #ff6a3d;
+        --accent-strong: #d94f28;
+        --accent-soft: rgba(255, 106, 61, 0.12);
+        --ink: #172033;
+        --ink-soft: #24324b;
+        --success: #0f766e;
+        --shadow:
+          0 24px 60px rgba(17, 24, 39, 0.12),
+          0 2px 0 rgba(17, 24, 39, 0.03);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top left, rgba(255, 106, 61, 0.14), transparent 32%),
+          radial-gradient(circle at top right, rgba(34, 138, 197, 0.14), transparent 28%),
+          linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 32%, #f4f7fb 100%);
+        color: var(--text);
+        font-family:
+          "Avenir Next",
+          "Segoe UI",
+          "Helvetica Neue",
+          sans-serif;
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .content-shell {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 20px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 26px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 181, 148, 0.34), transparent 28%),
+          linear-gradient(140deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        top: -90px;
+        width: 260px;
+        height: 260px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(23, 32, 51, 0.1), transparent 68%);
+        pointer-events: none;
+      }
+
+      .hero-grid {
+        position: relative;
+        display: grid;
+        gap: 18px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(23, 32, 51, 0.08);
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin: 0;
+        max-width: 18ch;
+        font-size: clamp(2rem, 3vw, 3.2rem);
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 76ch;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+
+      .hero-meta {
+        display: grid;
+        gap: 12px;
+      }
+
+      .hero-card-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .hero-card {
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .hero-card strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.86rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .hero-card span,
+      .hero-card a {
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .action-button,
+      .ghost-button,
+      .subtle-button {
+        appearance: none;
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font: inherit;
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease,
+          background 120ms ease,
+          color 120ms ease;
+      }
+
+      .action-button {
+        background: var(--ink);
+        color: #ffffff;
+        box-shadow: 0 12px 24px rgba(23, 32, 51, 0.16);
+      }
+
+      .action-button:hover,
+      .ghost-button:hover,
+      .subtle-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .ghost-button {
+        background: rgba(23, 32, 51, 0.08);
+        color: var(--ink);
+      }
+
+      .subtle-button {
+        background: rgba(255, 106, 61, 0.1);
+        color: var(--accent-strong);
+      }
+
+      .action-button:disabled,
+      .ghost-button:disabled,
+      .subtle-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+        transform: none;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "inbox"
+          "transcript"
+          "mirror"
+          "customer"
+          "catalog";
+      }
+
+      .dashboard-grid > * {
+        min-width: 0;
+      }
+
+      .panel-inbox {
+        grid-area: inbox;
+      }
+
+      .panel-transcript {
+        grid-area: transcript;
+      }
+
+      .panel-mirror {
+        grid-area: mirror;
+      }
+
+      .panel-customer {
+        grid-area: customer;
+      }
+
+      .panel-catalog {
+        grid-area: catalog;
+      }
+
+      .panel {
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 24px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-stack {
+        display: grid;
+        gap: 18px;
+        padding: 20px;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .panel-header h2,
+      .panel-header h3 {
+        margin: 0;
+        font-size: 1.02rem;
+      }
+
+      .panel-header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(23, 32, 51, 0.08);
+        color: var(--ink);
+        font-size: 0.88rem;
+        font-weight: 600;
+        white-space: normal;
+      }
+
+      .pill strong {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .count-pill {
+        min-width: 40px;
+        justify-content: center;
+      }
+
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--success);
+      }
+
+      .status-dot.warning {
+        background: #f59e0b;
+      }
+
+      .status-dot.muted {
+        background: #94a3b8;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .toolbar select,
+      .field-grid input,
+      .field-grid select,
+      .composer textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: #ffffff;
+        color: var(--text);
+        font: inherit;
+      }
+
+      .toolbar select {
+        width: auto;
+        min-width: 120px;
+      }
+
+      .field-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .field-grid label,
+      .composer label {
+        display: grid;
+        gap: 8px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .field-grid small,
+      .helper-copy {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .conversation-list {
+        display: grid;
+        gap: 10px;
+        max-height: 830px;
+        overflow: auto;
+        padding-right: 4px;
+      }
+
+      .conversation-card {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+        padding: 16px;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+        border-radius: 18px;
+        background: var(--surface-strong);
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease,
+          border-color 120ms ease;
+      }
+
+      .conversation-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 30px rgba(23, 32, 51, 0.08);
+      }
+
+      .conversation-card.is-selected {
+        border-color: rgba(255, 106, 61, 0.38);
+        box-shadow: 0 18px 30px rgba(255, 106, 61, 0.12);
+        background: linear-gradient(180deg, #ffffff, #fff7f3);
+      }
+
+      .conversation-topline,
+      .conversation-meta,
+      .summary-grid,
+      .selected-products {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .conversation-title {
+        margin: 0;
+        font-size: 0.98rem;
+        line-height: 1.4;
+      }
+
+      .conversation-preview {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .conversation-card small,
+      .meta-copy {
+        color: var(--muted);
+      }
+
+      .chat-shell {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .chat-summary {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 18px;
+        background: var(--surface-muted);
+        min-width: 0;
+      }
+
+      .chat-summary h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .transcript {
+        display: grid;
+        gap: 14px;
+        max-height: 540px;
+        overflow: auto;
+        padding: 6px 4px 6px 0;
+        min-width: 0;
+      }
+
+      .message-bubble {
+        display: grid;
+        gap: 10px;
+        max-width: 84%;
+        min-width: 0;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: #ffffff;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+      }
+
+      .message-row {
+        display: flex;
+      }
+
+      .message-row.operator {
+        justify-content: flex-end;
+      }
+
+      .message-row.operator .message-bubble {
+        background: linear-gradient(160deg, #172033, #24324b);
+        color: #ffffff;
+      }
+
+      .message-row.operator .meta-copy,
+      .message-row.operator .message-body,
+      .message-row.operator .bubble-label {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .message-body {
+        margin: 0;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .bubble-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .composer {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 18px;
+        background: var(--surface-muted);
+      }
+
+      .composer textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .composer-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .empty-state {
+        padding: 24px;
+        border-radius: 18px;
+        border: 1px dashed rgba(23, 32, 51, 0.16);
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .widget-preview {
+        display: grid;
+        gap: 14px;
+        padding: 20px;
+        border-radius: 24px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 106, 61, 0.18), transparent 26%),
+          linear-gradient(180deg, #fff9f6 0%, #fffaf2 100%);
+        border: 1px solid rgba(255, 106, 61, 0.16);
+        min-width: 0;
+      }
+
+      .widget-frame {
+        display: grid;
+        gap: 12px;
+        min-height: 260px;
+        border-radius: 22px;
+        padding: 18px;
+        background: #ffffff;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+        min-width: 0;
+      }
+
+      .widget-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .widget-head strong {
+        font-size: 1rem;
+      }
+
+      .widget-head span {
+        color: var(--muted);
+      }
+
+      .widget-transcript {
+        display: grid;
+        gap: 10px;
+        max-height: 260px;
+        overflow: auto;
+        padding-right: 4px;
+        min-width: 0;
+      }
+
+      .widget-message {
+        max-width: 88%;
+        padding: 12px 14px;
+        border-radius: 18px;
+        background: #f8fafc;
+        border: 1px solid rgba(23, 32, 51, 0.06);
+      }
+
+      .widget-message.operator {
+        justify-self: end;
+        background: linear-gradient(160deg, rgba(255, 106, 61, 0.94), rgba(217, 79, 40, 0.92));
+        color: #ffffff;
+      }
+
+      .spotlight {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 20px;
+        background: rgba(23, 32, 51, 0.04);
+        border: 1px solid rgba(23, 32, 51, 0.06);
+        min-width: 0;
+      }
+
+      .spotlight-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .spotlight-header strong {
+        font-size: 0.96rem;
+      }
+
+      .carousel {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(230px, 1fr);
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        min-width: 0;
+      }
+
+      .product-card {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+        padding: 14px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+      }
+
+      .product-card.compact {
+        padding: 12px;
+      }
+
+      .product-art {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 4 / 3;
+        border-radius: 16px;
+        background:
+          linear-gradient(135deg, rgba(255, 106, 61, 0.16), rgba(17, 24, 39, 0.08)),
+          #f2f5f8;
+      }
+
+      .product-art img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .product-copy {
+        display: grid;
+        gap: 8px;
+      }
+
+      .product-copy h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .product-copy p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .product-copy small {
+        color: var(--muted);
+      }
+
+      .product-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .product-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(23, 32, 51, 0.12);
+        background: rgba(23, 32, 51, 0.05);
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 700;
+      }
+
+      .product-link.primary {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #ffffff;
+      }
+
+      .catalog-results {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .selection-bar {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(255, 106, 61, 0.08);
+      }
+
+      .selected-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(255, 106, 61, 0.16);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .selected-chip button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--accent-strong);
+        cursor: pointer;
+        font: inherit;
+        padding: 0;
+      }
+
+      .results-grid {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .result-card {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+      }
+
+      .result-topline {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .result-title {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .result-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .result-card .action-row,
+      .row-between {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .customer-facts {
+        display: grid;
+        gap: 10px;
+      }
+
+      .fact-tile {
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: var(--surface-muted);
+      }
+
+      .fact-tile strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .fact-tile span,
+      .fact-tile p {
+        margin: 0;
+        line-height: 1.55;
+      }
+
+      .fact-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .section-note {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(23, 32, 51, 0.05);
+        color: var(--muted);
+        line-height: 1.55;
+        min-width: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .badge-row,
+      .conversation-meta,
+      .result-meta,
+      .signal-pills,
+      .attachment-meta {
+        min-width: 0;
+      }
+
+      .badge-row .pill,
+      .conversation-meta .mono,
+      .section-note.mono,
+      .helper-copy,
+      .meta-copy,
+      .conversation-title,
+      .conversation-preview,
+      #widget-preview-subtitle,
+      .widget-message,
+      .product-copy p,
+      .product-copy small,
+      .fact-tile span,
+      .fact-tile p {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .ai-shell {
+        display: grid;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #fff8f2 0%, #ffffff 100%);
+        border: 1px solid rgba(255, 106, 61, 0.14);
+      }
+
+      .ai-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .ai-card {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(23, 32, 51, 0.04);
+        border: 1px solid rgba(23, 32, 51, 0.06);
+      }
+
+      .ai-card h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .ai-card p {
+        margin: 0;
+      }
+
+      .signal-list,
+      .attachment-list,
+      .recommendation-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .signal-pills,
+      .attachment-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .recommendation-card,
+      .attachment-card {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 18px;
+        background: #ffffff;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+      }
+
+      .recommendation-card strong,
+      .attachment-card strong {
+        font-size: 0.98rem;
+      }
+
+      .score-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(255, 106, 61, 0.12);
+        color: var(--accent-strong);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .attachment-upload-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .attachment-upload-row input[type="file"] {
+        max-width: 100%;
+      }
+
+      .helper-copy.tight {
+        margin-top: -6px;
+      }
+
+      .mono {
+        font-family:
+          "SFMono-Regular",
+          ui-monospace,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.9fr);
+          align-items: end;
+        }
+
+        .dashboard-grid {
+          grid-template-columns: minmax(280px, 0.92fr) minmax(340px, 1.08fr);
+          grid-template-areas:
+            "inbox transcript"
+            "mirror customer"
+            "catalog catalog";
+          align-items: start;
+        }
+
+        .field-grid.compact {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1360px) {
+        .dashboard-grid {
+          grid-template-columns: minmax(280px, 0.78fr) minmax(380px, 1.06fr) minmax(320px, 0.9fr);
+          grid-template-areas:
+            "inbox transcript mirror"
+            "inbox transcript customer"
+            "catalog catalog catalog";
+        }
+      }
+
+      @media (min-width: 1640px) {
+        .dashboard-grid {
+          grid-template-columns:
+            minmax(280px, 0.72fr)
+            minmax(390px, 1fr)
+            minmax(300px, 0.78fr)
+            minmax(300px, 0.78fr);
+          grid-template-areas:
+            "inbox transcript mirror customer"
+            "inbox transcript catalog catalog";
+        }
+      }
+
+      @media (min-width: 1240px) {
+        .field-grid.advanced {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script id="bootstrap-data" type="application/json">
+      __BOOTSTRAP_JSON__
+    </script>
+
+    <s-app-nav>
+      <s-link rel="home" href="/app" data-preserve-query>Dashboard chat</s-link>
+      <s-link href="/app/product-sync" data-preserve-query>Sync prodotti</s-link>
+      <s-link href="/app/customer-sync" data-preserve-query>Sync clienti</s-link>
+      <s-link id="widget-nav-link" href="/widget/chat">Widget browser</s-link>
+    </s-app-nav>
+
+    <s-page title="Console conversazioni">
+      <s-button slot="secondary-actions" id="reload-action">Ricarica contesto</s-button>
+
+      <div class="content-shell">
+        <div class="stack">
+          <s-banner id="context-banner"></s-banner>
+          <s-banner id="activity-banner" class="hidden"></s-banner>
+
+          <section class="hero">
+            <div class="hero-grid">
+              <div class="stack">
+                <span class="eyebrow">
+                  <span class="status-dot" id="shop-status-dot"></span>
+                  Chat commerce control room
+                </span>
+                <div class="stack" style="gap: 12px">
+                  <h1>Inbox live, catalogo navigabile e mirror del widget.</h1>
+                  <p>
+                    Questa dashboard embedded usa le API gia' presenti per conversazioni,
+                    messaggi, customer context e product push. Il refresh usa Supabase Realtime e
+                    degrada in polling solo come fallback operativo.
+                  </p>
+                </div>
+                <div class="hero-actions">
+                  <a
+                    class="action-button"
+                    id="open-widget-demo"
+                    href="/widget/chat"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Apri widget browser</a
+                  >
+                  <button class="subtle-button" id="open-external-dashboard" type="button">
+                    Apri dashboard esterna
+                  </button>
+                  <a class="ghost-button" id="open-theme-editor" href="#" target="_top"
+                    >Attiva chat nel tema</a
+                  >
+                  <button class="ghost-button" id="reload-context-button" type="button">
+                    Riallinea contesto
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-meta">
+                <div class="hero-card-grid">
+                  <div class="hero-card">
+                    <strong>Shop domain</strong>
+                    <span id="hero-shop-domain">In attesa del contesto Shopify.</span>
+                  </div>
+                  <div class="hero-card">
+                    <strong>Shop ID</strong>
+                    <span id="hero-shop-id" class="mono">Non risolto</span>
+                  </div>
+                  <div class="hero-card">
+                    <strong>Operatore</strong>
+                    <span id="hero-operator">Sto risolvendo l'operatore.</span>
+                  </div>
+                  <div class="hero-card">
+                    <strong>Widget demo</strong>
+                    <a id="hero-widget-link" href="/widget/chat" target="_blank" rel="noreferrer"
+                      >Apri una chat browser-side per questo shop</a
+                    >
+                  </div>
+                  <div class="hero-card">
+                    <strong>Theme embed</strong>
+                    <a id="hero-theme-link" href="#" target="_top"
+                      >Apri il Customize e attiva Zero chat app embed</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="dashboard-grid">
+            <section class="panel panel-inbox">
+              <div class="panel-stack">
+                <div class="panel-header">
+                  <div>
+                    <h2>Inbox conversazioni</h2>
+                    <p>
+                      Lista operatore aggiornata live via Supabase Realtime. Selezionando una
+                      conversazione si apre subito transcript, customer snapshot e mirror widget.
+                    </p>
+                  </div>
+                  <span class="pill count-pill" id="conversation-count">0</span>
+                </div>
+
+                <div class="toolbar">
+                  <label for="conversation-status-filter" class="hidden">Filtro stato</label>
+                  <select id="conversation-status-filter">
+                    <option value="">Tutti gli stati</option>
+                    <option value="open">Solo aperte</option>
+                    <option value="closed">Solo chiuse</option>
+                  </select>
+                  <button class="ghost-button" id="refresh-conversations" type="button">
+                    Aggiorna inbox
+                  </button>
+                </div>
+
+                <div class="conversation-list" id="conversation-list">
+                  <div class="empty-state">
+                    Serve uno <span class="mono">shop_id</span> valido per caricare le
+                    conversazioni.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel panel-transcript">
+              <div class="panel-stack">
+                <div class="panel-header">
+                  <div>
+                    <h2>Transcript operatore</h2>
+                    <p id="conversation-subtitle">
+                      Seleziona una conversazione dalla inbox per vedere i messaggi e rispondere.
+                    </p>
+                  </div>
+                  <button class="ghost-button" id="refresh-conversation" type="button">
+                    Ricarica chat
+                  </button>
+                </div>
+
+                <div class="chat-shell">
+                  <div class="chat-summary" id="conversation-summary">
+                    <div class="empty-state">
+                      Nessuna conversazione selezionata.
+                    </div>
+                  </div>
+
+                  <div class="transcript" id="operator-transcript">
+                    <div class="empty-state">
+                      Il transcript apparira' qui appena selezioni una conversazione.
+                    </div>
+                  </div>
+
+                  <form class="composer" id="message-form">
+                    <label for="message-body">
+                      Risposta operatore
+                      <textarea
+                        id="message-body"
+                        placeholder="Scrivi una risposta testuale da inviare al widget..."
+                      ></textarea>
+                    </label>
+                    <div class="composer-actions">
+                      <span class="helper-copy">
+                        Cmd/Ctrl + Invio per inviare. Il widget browser aggiorna il transcript in
+                        pochi secondi.
+                      </span>
+                      <div class="attachment-upload-row">
+                        <input id="attachment-file" type="file" />
+                        <button class="ghost-button" id="send-attachment" type="button">
+                          Invia attachment
+                        </button>
+                        <button class="action-button" id="send-message" type="submit">
+                          Invia messaggio
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+
+                  <section class="ai-shell">
+                    <div class="panel-header">
+                      <div>
+                        <h3>AI copilota</h3>
+                        <p>
+                          Intent rilevato, suggerimenti prodotto e semantic search agganciati alla
+                          conversazione selezionata.
+                        </p>
+                      </div>
+                      <div class="toolbar">
+                        <button class="ghost-button" id="refresh-intent" type="button">
+                          Aggiorna AI
+                        </button>
+                        <button class="ghost-button" id="semantic-search-products" type="button">
+                          Ricerca AI
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="ai-grid">
+                      <div class="ai-card" id="intent-panel">
+                        <div class="empty-state">
+                          Seleziona una conversazione per calcolare l'intent con il servizio AI.
+                        </div>
+                      </div>
+
+                      <div class="ai-card" id="recommendation-panel">
+                        <div class="empty-state">
+                          I suggerimenti prodotto appariranno qui insieme alle ragioni del match.
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel panel-mirror">
+              <div class="panel-stack">
+                <div class="panel-header">
+                  <div>
+                    <h3>Mirror widget</h3>
+                    <p>
+                      Vista customer-style dello stesso transcript, con spotlight delle product
+                      card piu' recenti.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="widget-preview">
+                  <div class="widget-frame">
+                    <div class="widget-head">
+                      <div class="stack" style="gap: 4px">
+                        <strong>Widget browser</strong>
+                        <span id="widget-preview-subtitle"
+                          >Apri una conversazione per vedere come appare lato customer.</span
+                        >
+                      </div>
+                      <span class="pill" id="widget-preview-badge">Idle</span>
+                    </div>
+
+                    <div class="spotlight" id="widget-spotlight">
+                      <div class="empty-state">
+                        Nessun prodotto pushato ancora. Seleziona uno o piu' prodotti dal catalogo
+                        e inviali alla conversazione.
+                      </div>
+                    </div>
+
+                    <div class="widget-transcript" id="widget-transcript-preview">
+                      <div class="empty-state">
+                        Il widget mirror usera' gli stessi messaggi del transcript operatore.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel panel-customer">
+              <div class="panel-stack">
+                <div class="panel-header">
+                  <div>
+                    <h3>Customer snapshot</h3>
+                    <p>
+                      Quando la conversazione e' legata a un customer, qui trovi il contesto
+                      disponibile nel backend.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="customer-facts" id="customer-panel">
+                  <div class="empty-state">
+                    Nessun customer collegato alla conversazione selezionata.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel panel-catalog">
+              <div class="panel-stack">
+                <div class="panel-header">
+                  <div>
+                    <h3>Catalogo live</h3>
+                    <p>
+                      Naviga il catalogo dalla dashboard, filtra per query, titolo, SKU, prezzo,
+                      disponibilita', tag, collection e metafield, poi pusha i prodotti in chat.
+                    </p>
+                  </div>
+                  <div class="toolbar">
+                    <button class="ghost-button" id="sync-products" type="button">
+                      Sync catalogo
+                    </button>
+                    <button class="ghost-button" id="search-products" type="button">Cerca</button>
+                  </div>
+                </div>
+
+                <p class="helper-copy">
+                  La ricerca usa il catalogo gia' sincronizzato nel backend. Se hai appena
+                  installato l'app o non trovi prodotti, lancia prima una sync catalogo.
+                </p>
+
+                <div class="field-grid compact">
+                  <label>
+                    Query libera
+                    <input id="filter-query" type="text" placeholder="es. running, winter" />
+                  </label>
+                  <label>
+                    Titolo
+                    <input id="filter-title" type="text" placeholder="Match su title" />
+                  </label>
+                  <label>
+                    SKU
+                    <input id="filter-sku" type="text" placeholder="SKU variante" />
+                  </label>
+                  <label>
+                    Categoria
+                    <input id="filter-category" type="text" placeholder="es. Shoes" />
+                  </label>
+                  <label>
+                    Collection handle
+                    <input id="filter-collection-handle" type="text" placeholder="summer-drop" />
+                  </label>
+                  <label>
+                    Tag
+                    <input id="filter-tag" type="text" placeholder="es. sale" />
+                  </label>
+                </div>
+
+                <div class="field-grid advanced">
+                  <label>
+                    Prezzo minimo
+                    <input id="filter-min-price" type="number" min="0" step="0.01" />
+                  </label>
+                  <label>
+                    Prezzo massimo
+                    <input id="filter-max-price" type="number" min="0" step="0.01" />
+                  </label>
+                  <label>
+                    Disponibilita'
+                    <select id="filter-available">
+                      <option value="">Tutte</option>
+                      <option value="true">Disponibili</option>
+                      <option value="false">Non disponibili</option>
+                    </select>
+                  </label>
+                  <label>
+                    Ordinamento
+                    <select id="filter-sort">
+                      <option value="relevance">Rilevanza</option>
+                      <option value="newest">Piu' recenti</option>
+                      <option value="price_asc">Prezzo crescente</option>
+                      <option value="price_desc">Prezzo decrescente</option>
+                    </select>
+                  </label>
+                  <label>
+                    Metafield key
+                    <input id="filter-metafield-key" type="text" placeholder="custom.material" />
+                  </label>
+                  <label>
+                    Metafield value
+                    <input id="filter-metafield-value" type="text" placeholder="cotton" />
+                  </label>
+                </div>
+
+                <div class="selection-bar" id="selection-bar">
+                  <div class="row-between">
+                    <strong id="selection-summary">Nessun prodotto selezionato.</strong>
+                    <div class="toolbar">
+                      <button class="ghost-button" id="clear-selection" type="button">
+                        Svuota selezione
+                      </button>
+                      <button class="action-button" id="push-products" type="button">
+                        Invia nel widget
+                      </button>
+                    </div>
+                  </div>
+                  <label>
+                    Testo opzionale del push
+                    <input
+                      id="catalog-body-text"
+                      type="text"
+                      placeholder="es. Ti consiglio questi prodotti"
+                    />
+                  </label>
+                  <div class="selected-products" id="selected-products">
+                    <span class="helper-copy">
+                      Seleziona uno o piu' prodotti dai risultati.
+                    </span>
+                  </div>
+                </div>
+
+                <div class="catalog-results">
+                  <div class="results-grid" id="catalog-results">
+                    <div class="empty-state">
+                      Nessuna ricerca eseguita ancora. Usa i filtri sopra per navigare il
+                      catalogo.
+                    </div>
+                  </div>
+                  <button class="ghost-button hidden" id="load-more-products" type="button">
+                    Carica altri risultati
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </s-page>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      const bootstrap = JSON.parse(
+        document.getElementById("bootstrap-data").textContent.trim(),
+      );
+
+      const POLL_INTERVAL_MS = 2500;
+      const REALTIME_REFRESH_SKEW_MS = 60000;
+
+      const state = {
+        conversations: [],
+        selectedConversationId: null,
+        selectedConversation: null,
+        messages: [],
+        customer: null,
+        products: [],
+        nextCursor: null,
+        catalogMode: "keyword",
+        semanticSearchMeta: null,
+        selectedProducts: new Map(),
+        reindexingProductIds: new Set(),
+        ai: {
+          loading: false,
+          lastConversationKey: null,
+          intent: null,
+          suggestions: null,
+        },
+        realtime: {
+          client: null,
+          inboxChannel: null,
+          conversationChannel: null,
+          accessToken: "",
+          expiresAt: "",
+          refreshHandle: null,
+        },
+        loading: {
+          conversations: false,
+          conversation: false,
+          products: false,
+          syncingProducts: false,
+          sendingMessage: false,
+          sendingAttachment: false,
+          pushingProducts: false,
+        },
+      };
+
+      const elements = {
+        contextBanner: document.getElementById("context-banner"),
+        activityBanner: document.getElementById("activity-banner"),
+        reloadAction: document.getElementById("reload-action"),
+        reloadContextButton: document.getElementById("reload-context-button"),
+        heroShopDomain: document.getElementById("hero-shop-domain"),
+        heroShopId: document.getElementById("hero-shop-id"),
+        heroOperator: document.getElementById("hero-operator"),
+        heroWidgetLink: document.getElementById("hero-widget-link"),
+        heroThemeLink: document.getElementById("hero-theme-link"),
+        widgetNavLink: document.getElementById("widget-nav-link"),
+        openWidgetDemo: document.getElementById("open-widget-demo"),
+        openExternalDashboard: document.getElementById("open-external-dashboard"),
+        openThemeEditor: document.getElementById("open-theme-editor"),
+        shopStatusDot: document.getElementById("shop-status-dot"),
+        conversationList: document.getElementById("conversation-list"),
+        conversationCount: document.getElementById("conversation-count"),
+        conversationStatusFilter: document.getElementById("conversation-status-filter"),
+        refreshConversations: document.getElementById("refresh-conversations"),
+        refreshConversation: document.getElementById("refresh-conversation"),
+        conversationSubtitle: document.getElementById("conversation-subtitle"),
+        conversationSummary: document.getElementById("conversation-summary"),
+        operatorTranscript: document.getElementById("operator-transcript"),
+        widgetPreviewSubtitle: document.getElementById("widget-preview-subtitle"),
+        widgetPreviewBadge: document.getElementById("widget-preview-badge"),
+        widgetSpotlight: document.getElementById("widget-spotlight"),
+        widgetTranscriptPreview: document.getElementById("widget-transcript-preview"),
+        customerPanel: document.getElementById("customer-panel"),
+        messageForm: document.getElementById("message-form"),
+        messageBody: document.getElementById("message-body"),
+        attachmentFile: document.getElementById("attachment-file"),
+        sendAttachment: document.getElementById("send-attachment"),
+        sendMessage: document.getElementById("send-message"),
+        intentPanel: document.getElementById("intent-panel"),
+        recommendationPanel: document.getElementById("recommendation-panel"),
+        refreshIntent: document.getElementById("refresh-intent"),
+        semanticSearchProducts: document.getElementById("semantic-search-products"),
+        searchProducts: document.getElementById("search-products"),
+        catalogResults: document.getElementById("catalog-results"),
+        loadMoreProducts: document.getElementById("load-more-products"),
+        syncProducts: document.getElementById("sync-products"),
+        pushProducts: document.getElementById("push-products"),
+        clearSelection: document.getElementById("clear-selection"),
+        selectionSummary: document.getElementById("selection-summary"),
+        selectedProducts: document.getElementById("selected-products"),
+        catalogBodyText: document.getElementById("catalog-body-text"),
+      };
+
+      const filterFields = {
+        query: document.getElementById("filter-query"),
+        title: document.getElementById("filter-title"),
+        sku: document.getElementById("filter-sku"),
+        category: document.getElementById("filter-category"),
+        collection_handle: document.getElementById("filter-collection-handle"),
+        tag: document.getElementById("filter-tag"),
+        min_price: document.getElementById("filter-min-price"),
+        max_price: document.getElementById("filter-max-price"),
+        available: document.getElementById("filter-available"),
+        sort: document.getElementById("filter-sort"),
+        metafield_key: document.getElementById("filter-metafield-key"),
+        metafield_value: document.getElementById("filter-metafield-value"),
+      };
+      let inboxPollHandle = null;
+      let messagePollHandle = null;
+
+      function preserveQuery(url) {
+        const next = new URL(url, window.location.origin);
+        const currentQuery = new URLSearchParams(window.location.search);
+        for (const [key, value] of currentQuery.entries()) {
+          if (key === "id_token" || key === "session" || key === "timestamp" || key === "hmac") {
+            continue;
+          }
+          next.searchParams.set(key, value);
+        }
+        return next.pathname + next.search;
+      }
+
+      function setBanner(node, { hidden, heading, tone, body }) {
+        node.classList.toggle("hidden", Boolean(hidden));
+        if (hidden) {
+          node.textContent = "";
+          return;
+        }
+        node.setAttribute("heading", heading);
+        if (tone) {
+          node.setAttribute("tone", tone);
+        } else {
+          node.removeAttribute("tone");
+        }
+        node.innerHTML = "";
+        const text = document.createElement("p");
+        text.textContent = body;
+        node.appendChild(text);
+      }
+
+      function showActivity(message, tone) {
+        setBanner(elements.activityBanner, {
+          hidden: false,
+          heading: tone === "critical" ? "Errore operativo" : "Aggiornamento",
+          tone,
+          body: message,
+        });
+      }
+
+      function clearActivity() {
+        setBanner(elements.activityBanner, { hidden: true });
+      }
+
+      function operatorSummaryText() {
+        if (bootstrap.operator?.id) {
+          const parts = [];
+          if (bootstrap.operator.full_name) {
+            parts.push(bootstrap.operator.full_name);
+          }
+          if (bootstrap.operator.email) {
+            parts.push(bootstrap.operator.email);
+          }
+          if (bootstrap.operator.role_name) {
+            parts.push("(" + bootstrap.operator.role_name + ")");
+          }
+          return parts.join(" ");
+        }
+
+        return (
+          bootstrap.operator_lookup?.message ||
+          "Nessun operatore attivo trovato. Le API restano comunque disponibili."
+        );
+      }
+
+      function contextBannerConfig() {
+        const shopStatus = bootstrap.shop_lookup?.status;
+        const operatorStatus = bootstrap.operator_lookup?.status;
+
+        if (shopStatus === "resolved" && operatorStatus === "resolved") {
+          return {
+            heading: "Contesto Shopify risolto",
+            tone: "success",
+            body: [
+              bootstrap.shop_lookup?.message,
+              bootstrap.operator_lookup?.message,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          };
+        }
+
+        if (shopStatus === "not_found") {
+          return {
+            heading: "Shop non trovato",
+            tone: "warning",
+            body:
+              bootstrap.shop_lookup?.message ||
+              "Il backend non trova ancora questo shop installato.",
+          };
+        }
+
+        if (shopStatus === "services_unavailable") {
+          return {
+            heading: "Servizi backend non inizializzati",
+            tone: "warning",
+            body:
+              bootstrap.shop_lookup?.message ||
+              "I resolver backend non sono disponibili in questo ambiente.",
+          };
+        }
+
+        return {
+          heading: "Contesto parziale",
+          tone: "info",
+          body:
+            bootstrap.operator_lookup?.message ||
+            bootstrap.shop_lookup?.message ||
+            "Il contesto admin e' incompleto.",
+        };
+      }
+
+      function setShopStatusDot() {
+        const status = bootstrap.shop_lookup?.status;
+        elements.shopStatusDot.className = "status-dot";
+        if (status === "not_found" || status === "services_unavailable") {
+          elements.shopStatusDot.classList.add("warning");
+          return;
+        }
+        if (status !== "resolved") {
+          elements.shopStatusDot.classList.add("muted");
+        }
+      }
+
+      function widgetDemoHref() {
+        const target = new URL("/widget/chat", window.location.origin);
+        if (bootstrap.shop_domain) {
+          target.searchParams.set("shop", bootstrap.shop_domain);
+        }
+        if (bootstrap.shop_id) {
+          target.searchParams.set("shop_id", bootstrap.shop_id);
+        }
+        return target.toString();
+      }
+
+      function themeEditorAppEmbedHref() {
+        const shopDomain = String(bootstrap.shop_domain || "").trim();
+
+        if (!shopDomain) {
+          return null;
+        }
+
+        const target = new URL("/auth/shopify/theme-editor/app-embed", window.location.origin);
+        target.searchParams.set("shop", shopDomain);
+        return target.toString();
+      }
+
+      function externalDashboardEntryHref(idToken) {
+        const externalDashboardUrl = String(bootstrap.external_dashboard_url || "").trim();
+        const shopDomain = String(bootstrap.shop_domain || "").trim();
+
+        if (!externalDashboardUrl || !shopDomain || !idToken) {
+          return null;
+        }
+
+        const base = externalDashboardUrl.endsWith("/")
+          ? externalDashboardUrl
+          : externalDashboardUrl + "/";
+        const target = new URL("./auth", base);
+        target.searchParams.set("shop", shopDomain);
+        target.searchParams.set("id_token", idToken);
+
+        if (bootstrap.host) {
+          target.searchParams.set("host", bootstrap.host);
+        }
+
+        return target.toString();
+      }
+
+      function toast(message, isError) {
+        if (window.shopify?.toast?.show) {
+          window.shopify.toast.show(isError ? "Errore: " + message : message);
+        }
+      }
+
+      async function maybeGetIdToken() {
+        if (!window.shopify || typeof window.shopify.idToken !== "function") {
+          return null;
+        }
+        try {
+          return await window.shopify.idToken();
+        } catch (error) {
+          return null;
+        }
+      }
+
+      async function openExternalDashboard() {
+        const externalDashboardUrl = String(bootstrap.external_dashboard_url || "").trim();
+        if (!externalDashboardUrl) {
+          showActivity(
+            "Configura EXTERNAL_DASHBOARD_URL nel backend per aprire la dashboard esterna da Shopify.",
+            "warning",
+          );
+          toast("Dashboard esterna non configurata.", true);
+          return;
+        }
+
+        if (!bootstrap.shop_domain) {
+          showActivity(
+            "Manca il contesto shop: senza shop domain non posso aprire la dashboard esterna.",
+            "critical",
+          );
+          toast("Contesto shop incompleto.", true);
+          return;
+        }
+
+        elements.openExternalDashboard.disabled = true;
+
+        try {
+          const idToken = await maybeGetIdToken();
+          if (!idToken) {
+            throw new Error(
+              "Shopify App Bridge non ha restituito un idToken valido per autenticare la dashboard esterna.",
+            );
+          }
+
+          const target = externalDashboardEntryHref(idToken);
+          if (!target) {
+            throw new Error("Non riesco a costruire il link di accesso alla dashboard esterna.");
+          }
+
+          window.open(target, "_blank", "noopener,noreferrer");
+          toast("Dashboard esterna aperta.");
+        } catch (error) {
+          const message = (error && error.message) || error || "errore sconosciuto";
+          showActivity("Apertura dashboard esterna fallita: " + message, "critical");
+          toast("Apertura dashboard esterna fallita.", true);
+        } finally {
+          elements.openExternalDashboard.disabled = false;
+        }
+      }
+
+      async function buildOperatorHeaders(includeJsonBody) {
+        const shopId = String(bootstrap.shop_id || "").trim();
+        const headers = {
+          Accept: "application/json",
+          "x-actor-type": "operator",
+          "x-shop-id": shopId,
+        };
+
+        if (bootstrap.operator?.id) {
+          headers["x-operator-id"] = bootstrap.operator.id;
+        }
+
+        if (includeJsonBody) {
+          headers["Content-Type"] = "application/json";
+        }
+
+        const idToken = await maybeGetIdToken();
+        if (idToken) {
+          headers.Authorization = "Bearer " + idToken;
+        }
+
+        return headers;
+      }
+
+      async function apiRequest(path, options = {}) {
+        if (!bootstrap.shop_id) {
+          throw new Error("missing shop_id context");
+        }
+
+        const headers = await buildOperatorHeaders(Boolean(options.body));
+        const response = await fetch(path, {
+          method: options.method || "GET",
+          headers,
+          credentials: "same-origin",
+          body: options.body ? JSON.stringify(options.body) : undefined,
+        });
+
+        const bodyText = await response.text();
+        let payload = {};
+        try {
+          payload = bodyText ? JSON.parse(bodyText) : {};
+        } catch (error) {
+          payload = bodyText;
+        }
+
+        if (!response.ok) {
+          const message =
+            typeof payload === "string"
+              ? payload
+              : payload.error || payload.message || "request failed";
+          const error = new Error(message);
+          error.status = response.status;
+          error.payload = payload;
+          throw error;
+        }
+
+        return payload;
+      }
+
+      async function apiFormRequest(path, formData) {
+        if (!bootstrap.shop_id) {
+          throw new Error("missing shop_id context");
+        }
+
+        const headers = await buildOperatorHeaders(false);
+        const response = await fetch(path, {
+          method: "POST",
+          headers,
+          credentials: "same-origin",
+          body: formData,
+        });
+
+        const bodyText = await response.text();
+        let payload = {};
+        try {
+          payload = bodyText ? JSON.parse(bodyText) : {};
+        } catch (error) {
+          payload = bodyText;
+        }
+
+        if (!response.ok) {
+          const message =
+            typeof payload === "string"
+              ? payload
+              : payload.error || payload.message || "request failed";
+          const error = new Error(message);
+          error.status = response.status;
+          error.payload = payload;
+          throw error;
+        }
+
+        return payload;
+      }
+
+      function canUseSupabaseRealtime() {
+        return Boolean(
+          bootstrap.realtime?.enabled &&
+            bootstrap.realtime?.project_url &&
+            bootstrap.realtime?.anon_key &&
+            window.supabase &&
+            typeof window.supabase.createClient === "function",
+        );
+      }
+
+      function stopPolling() {
+        if (inboxPollHandle) {
+          window.clearInterval(inboxPollHandle);
+          inboxPollHandle = null;
+        }
+        if (messagePollHandle) {
+          window.clearInterval(messagePollHandle);
+          messagePollHandle = null;
+        }
+      }
+
+      function clearRealtimeRefresh() {
+        if (state.realtime.refreshHandle) {
+          window.clearTimeout(state.realtime.refreshHandle);
+          state.realtime.refreshHandle = null;
+        }
+      }
+
+      function scheduleRealtimeRefresh() {
+        clearRealtimeRefresh();
+
+        const expiresAt = new Date(state.realtime.expiresAt || "").getTime();
+        if (!Number.isFinite(expiresAt)) {
+          return;
+        }
+
+        const delay = Math.max(5000, expiresAt - Date.now() - REALTIME_REFRESH_SKEW_MS);
+        state.realtime.refreshHandle = window.setTimeout(async () => {
+          try {
+            await refreshRealtimeSession();
+          } catch (error) {
+            startPolling();
+          }
+        }, delay);
+      }
+
+      function ensureRealtimeClient() {
+        if (state.realtime.client || !canUseSupabaseRealtime()) {
+          return state.realtime.client;
+        }
+
+        state.realtime.client = window.supabase.createClient(
+          bootstrap.realtime.project_url,
+          bootstrap.realtime.anon_key,
+          {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false,
+            },
+          },
+        );
+
+        return state.realtime.client;
+      }
+
+      async function refreshRealtimeSession() {
+        if (!canUseSupabaseRealtime()) {
+          return null;
+        }
+
+        const target = new URL(
+          bootstrap.realtime.token_endpoint || "/realtime/session",
+          window.location.origin,
+        );
+        const session = await apiRequest(target.pathname + target.search);
+        state.realtime.accessToken = String(session.access_token || "").trim();
+        state.realtime.expiresAt = String(session.expires_at || "").trim();
+
+        const client = ensureRealtimeClient();
+        if (
+          client?.realtime &&
+          typeof client.realtime.setAuth === "function" &&
+          state.realtime.accessToken
+        ) {
+          client.realtime.setAuth(state.realtime.accessToken);
+        }
+
+        scheduleRealtimeRefresh();
+        return session;
+      }
+
+      async function removeRealtimeChannel(channelKey) {
+        const client = state.realtime.client;
+        const channel = state.realtime[channelKey];
+        if (!client || !channel) {
+          state.realtime[channelKey] = null;
+          return;
+        }
+
+        try {
+          await client.removeChannel(channel);
+        } catch (error) {
+          // Ignore channel disposal noise during realtime reconnects.
+        }
+
+        state.realtime[channelKey] = null;
+      }
+
+      function handleRealtimeStatus(status) {
+        if (
+          status === "CHANNEL_ERROR" ||
+          status === "TIMED_OUT" ||
+          status === "CLOSED"
+        ) {
+          startPolling();
+        }
+      }
+
+      async function startInboxRealtime() {
+        await removeRealtimeChannel("inboxChannel");
+
+        if (!bootstrap.shop_id || !canUseSupabaseRealtime()) {
+          return false;
+        }
+
+        const client = ensureRealtimeClient();
+        if (!client) {
+          return false;
+        }
+
+        const channel = client
+          .channel("shop:" + bootstrap.shop_id + ":conversations")
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "conversations",
+              filter: "shop_id=eq." + bootstrap.shop_id,
+            },
+            async () => {
+              await loadConversations(true);
+              if (state.selectedConversationId) {
+                await loadSelectedConversation(true);
+              }
+            },
+          );
+
+        state.realtime.inboxChannel = channel;
+        channel.subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            stopPolling();
+            return;
+          }
+
+          handleRealtimeStatus(status);
+        });
+
+        return true;
+      }
+
+      async function startConversationRealtime() {
+        await removeRealtimeChannel("conversationChannel");
+
+        if (!state.selectedConversationId || !canUseSupabaseRealtime()) {
+          return false;
+        }
+
+        const client = ensureRealtimeClient();
+        if (!client) {
+          return false;
+        }
+
+        const conversationId = state.selectedConversationId;
+        const channel = client
+          .channel("conversation:" + conversationId)
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "messages",
+              filter: "conversation_id=eq." + conversationId,
+            },
+            async () => {
+              await loadSelectedConversation(true);
+              await loadConversations(true);
+            },
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "attachments",
+              filter: "conversation_id=eq." + conversationId,
+            },
+            async () => {
+              await loadSelectedConversation(true);
+            },
+          );
+
+        state.realtime.conversationChannel = channel;
+        channel.subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            stopPolling();
+            return;
+          }
+
+          handleRealtimeStatus(status);
+        });
+
+        return true;
+      }
+
+      async function stopRealtime() {
+        clearRealtimeRefresh();
+        await removeRealtimeChannel("conversationChannel");
+        await removeRealtimeChannel("inboxChannel");
+      }
+
+      async function startRealtime() {
+        if (!canUseSupabaseRealtime()) {
+          return false;
+        }
+
+        try {
+          await refreshRealtimeSession();
+          const inboxStarted = await startInboxRealtime();
+          const conversationStarted = await startConversationRealtime();
+          return inboxStarted || conversationStarted;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function formatDate(value) {
+        if (!value) {
+          return "n/d";
+        }
+        try {
+          return new Intl.DateTimeFormat("it-IT", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          }).format(new Date(value));
+        } catch (error) {
+          return value;
+        }
+      }
+
+      function formatPrice(item) {
+        const minAmount = item?.price?.min_amount;
+        const maxAmount = item?.price?.max_amount;
+        const currencyCode = item?.price?.currency_code || "EUR";
+
+        if (typeof minAmount !== "number" && typeof maxAmount !== "number") {
+          return "Prezzo non disponibile";
+        }
+
+        const formatter = new Intl.NumberFormat("it-IT", {
+          style: "currency",
+          currency: currencyCode,
+          maximumFractionDigits: 2,
+        });
+
+        const start = formatter.format(typeof minAmount === "number" ? minAmount : maxAmount);
+        const end = formatter.format(typeof maxAmount === "number" ? maxAmount : minAmount);
+
+        return start === end ? start : start + " - " + end;
+      }
+
+      function formatBytes(value) {
+        if (typeof value !== "number" || Number.isNaN(value)) {
+          return "n/d";
+        }
+        if (value < 1024) {
+          return value + " B";
+        }
+        if (value < 1024 * 1024) {
+          return (value / 1024).toFixed(1) + " KB";
+        }
+        return (value / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function latestMessageId(messages = state.messages) {
+        return messages.length ? messages[messages.length - 1].id : "none";
+      }
+
+      function attachmentFingerprint(messages = state.messages) {
+        let count = 0;
+        let latestUpdatedAt = "none";
+
+        messages.forEach((message) => {
+          if (!Array.isArray(message.attachments)) {
+            return;
+          }
+
+          message.attachments.forEach((attachment) => {
+            count += 1;
+            const version =
+              attachment.updated_at || attachment.created_at || attachment.id || "none";
+            if (version > latestUpdatedAt) {
+              latestUpdatedAt = version;
+            }
+          });
+        });
+
+        return count + ":" + latestUpdatedAt;
+      }
+
+      function conversationAiKey(messages = state.messages) {
+        return latestMessageId(messages) + ":" + attachmentFingerprint(messages);
+      }
+
+      function semanticCatalogItem(item) {
+        return {
+          id: item.product_id,
+          title: item.title,
+          vendor: item.vendor,
+          category: item.category,
+          status: item.match_reason,
+          available_for_sale: item.available_for_sale,
+          price_min_amount: item.price_min_amount,
+          price_max_amount: item.price_max_amount,
+          currency_code: item.currency_code,
+          image_url: item.image_url,
+          online_store_url: item.online_store_url,
+          handle: item.handle,
+          tags: item.tags || [],
+          _rankingScore: item.ranking_score,
+          _similarityScore: item.similarity_score,
+          _matchReason: item.match_reason,
+          _semantic: true,
+        };
+      }
+
+      function escapeAttr(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function clip(value, maxLength) {
+        const normalized = String(value || "").trim();
+        if (!normalized) {
+          return null;
+        }
+        if (normalized.length <= maxLength) {
+          return normalized;
+        }
+        return normalized.slice(0, maxLength - 1) + "...";
+      }
+
+      function numericVariantId(value) {
+        const normalized = String(value || "").trim();
+        if (!normalized) {
+          return null;
+        }
+        const match = normalized.match(/(\d+)(?!.*\d)/);
+        return match ? match[1] : null;
+      }
+
+      function buildCartUrl(item) {
+        if (!bootstrap.shop_domain) {
+          return null;
+        }
+        const variantId = numericVariantId(
+          item?.add_to_cart?.shopify_variant_id || item?.variant?.shopify_variant_id,
+        );
+        if (!variantId) {
+          return null;
+        }
+        return "https://" + bootstrap.shop_domain + "/cart/" + variantId + ":1";
+      }
+
+      function createProductCard(item, options = {}) {
+        const compact = Boolean(options.compact);
+        const card = document.createElement("article");
+        card.className = "product-card" + (compact ? " compact" : "");
+
+        const art = document.createElement("div");
+        art.className = "product-art";
+        if (item.image_url) {
+          const image = document.createElement("img");
+          image.src = item.image_url;
+          image.alt = item.title || "Product image";
+          art.appendChild(image);
+        }
+        card.appendChild(art);
+
+        const copy = document.createElement("div");
+        copy.className = "product-copy";
+
+        const title = document.createElement("h4");
+        title.textContent = item.title || "Prodotto";
+        copy.appendChild(title);
+
+        const description = document.createElement("p");
+        description.textContent = [item.vendor, item.category].filter(Boolean).join(" · ") || "Shopify product card";
+        copy.appendChild(description);
+
+        const price = document.createElement("small");
+        price.textContent = formatPrice(item);
+        copy.appendChild(price);
+        card.appendChild(copy);
+
+        const actions = document.createElement("div");
+        actions.className = "product-actions";
+
+        const pdpUrl = item.view_product_url;
+        if (pdpUrl) {
+          const link = document.createElement("a");
+          link.className = "product-link";
+          link.href = pdpUrl;
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          link.textContent = "Apri PDP";
+          actions.appendChild(link);
+        }
+
+        const cartUrl = buildCartUrl(item);
+        if (cartUrl) {
+          const link = document.createElement("a");
+          link.className = "product-link primary";
+          link.href = cartUrl;
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          link.textContent = "Aggiungi al carrello";
+          actions.appendChild(link);
+        }
+
+        if (actions.childNodes.length) {
+          card.appendChild(actions);
+        }
+
+        return card;
+      }
+
+      function getProductItemsFromMessage(message) {
+        const payload = message?.payload;
+        if (!payload || payload.kind !== "product_cards" || !Array.isArray(payload.items)) {
+          return [];
+        }
+        return payload.items;
+      }
+
+      function latestProductMessage() {
+        for (let index = state.messages.length - 1; index >= 0; index -= 1) {
+          const message = state.messages[index];
+          if (message?.message_type === "product_cards" && getProductItemsFromMessage(message).length) {
+            return message;
+          }
+        }
+        return null;
+      }
+
+      function attachmentProcessingPreview(attachment) {
+        const response = attachment?.payload?.processing?.response;
+        const preview =
+          response?.normalized_text || response?.extracted_text || attachment?.payload?.summary;
+        return clip(preview, 280);
+      }
+
+      function appendAttachmentCards(container, message) {
+        if (!Array.isArray(message.attachments) || !message.attachments.length) {
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "attachment-list";
+
+        message.attachments.forEach((attachment) => {
+          const card = document.createElement("div");
+          card.className = "attachment-card";
+
+          const top = document.createElement("div");
+          top.className = "row-between";
+          const title = document.createElement("strong");
+          title.textContent = attachment.file_name || "Attachment";
+          top.appendChild(title);
+
+          const status = document.createElement("span");
+          status.className = "score-pill";
+          status.textContent =
+            attachment?.payload?.processing?.status || "processing pending";
+          top.appendChild(status);
+          card.appendChild(top);
+
+          const meta = document.createElement("div");
+          meta.className = "attachment-meta";
+          [
+            attachment.mime_type,
+            formatBytes(attachment.size_bytes),
+            attachment?.payload?.processing?.response?.status,
+          ]
+            .filter(Boolean)
+            .forEach((value) => {
+              const pill = document.createElement("span");
+              pill.className = "pill";
+              pill.textContent = value;
+              meta.appendChild(pill);
+            });
+          if (meta.childNodes.length) {
+            card.appendChild(meta);
+          }
+
+          const preview = attachmentProcessingPreview(attachment);
+          if (preview) {
+            const note = document.createElement("p");
+            note.className = "helper-copy tight";
+            note.textContent = preview;
+            card.appendChild(note);
+          }
+
+          if (attachment.signed_download_url) {
+            const download = document.createElement("a");
+            download.className = "product-link";
+            download.href = attachment.signed_download_url;
+            download.target = "_blank";
+            download.rel = "noreferrer";
+            download.textContent = "Scarica file";
+            card.appendChild(download);
+          }
+
+          list.appendChild(card);
+        });
+
+        container.appendChild(list);
+      }
+
+      function aiSignalValues(intentResult) {
+        const signals = intentResult?.extracted_signals || {};
+        return Object.values(signals)
+          .flatMap((value) => (Array.isArray(value) ? value : []))
+          .filter(Boolean)
+          .slice(0, 12);
+      }
+
+      function renderAiPanel() {
+        elements.intentPanel.innerHTML = "";
+        elements.recommendationPanel.innerHTML = "";
+
+        if (!state.selectedConversationId) {
+          elements.intentPanel.innerHTML =
+            '<div class="empty-state">Seleziona una conversazione per calcolare l\'intent con il servizio AI.</div>';
+          elements.recommendationPanel.innerHTML =
+            '<div class="empty-state">I suggerimenti prodotto appariranno qui insieme alle ragioni del match.</div>';
+          return;
+        }
+
+        if (state.ai.loading) {
+          elements.intentPanel.innerHTML =
+            '<div class="empty-state">Sto aggiornando intent e suggerimenti AI...</div>';
+          elements.recommendationPanel.innerHTML =
+            '<div class="empty-state">Sto interrogando recommendation e semantic search...</div>';
+          return;
+        }
+
+        const intentResult = state.ai.intent?.result;
+        if (!intentResult) {
+          elements.intentPanel.innerHTML =
+            '<div class="empty-state">Nessun insight AI disponibile per questa conversazione.</div>';
+        } else {
+          const title = document.createElement("h4");
+          title.textContent = "Intent rilevato";
+          elements.intentPanel.appendChild(title);
+
+          const header = document.createElement("div");
+          header.className = "row-between";
+
+          const primary = document.createElement("strong");
+          primary.textContent = intentResult.primary_intent;
+          header.appendChild(primary);
+
+          const confidence = document.createElement("span");
+          confidence.className = "score-pill";
+          confidence.textContent =
+            "confidence " + Number(intentResult.confidence || 0).toFixed(2);
+          header.appendChild(confidence);
+          elements.intentPanel.appendChild(header);
+
+          if (intentResult.normalized_text) {
+            const normalized = document.createElement("p");
+            normalized.className = "helper-copy";
+            normalized.textContent = intentResult.normalized_text;
+            elements.intentPanel.appendChild(normalized);
+          }
+
+          const signals = aiSignalValues(intentResult);
+          if (signals.length) {
+            const signalWrapper = document.createElement("div");
+            signalWrapper.className = "signal-pills";
+            signals.forEach((signal) => {
+              const pill = document.createElement("span");
+              pill.className = "pill";
+              pill.textContent = signal;
+              signalWrapper.appendChild(pill);
+            });
+            elements.intentPanel.appendChild(signalWrapper);
+          }
+        }
+
+        const suggestionResult = state.ai.suggestions?.result;
+        if (!suggestionResult) {
+          elements.recommendationPanel.innerHTML =
+            '<div class="empty-state">Nessun suggerimento AI disponibile per questa conversazione.</div>';
+          return;
+        }
+
+        const heading = document.createElement("h4");
+        heading.textContent = "Suggerimenti prodotto";
+        elements.recommendationPanel.appendChild(heading);
+
+        const summary = document.createElement("div");
+        summary.className = "signal-pills";
+        [
+          suggestionResult.primary_intent,
+          "query: " + (suggestionResult.query_text || "n/d"),
+          "confidence " + Number(suggestionResult.intent_confidence || 0).toFixed(2),
+        ]
+          .filter(Boolean)
+          .forEach((value) => {
+            const pill = document.createElement("span");
+            pill.className = "pill";
+            pill.textContent = value;
+            summary.appendChild(pill);
+          });
+        elements.recommendationPanel.appendChild(summary);
+
+        if (!Array.isArray(suggestionResult.recommendations) || !suggestionResult.recommendations.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Il recommendation-service non ha restituito prodotti per il contesto corrente.";
+          elements.recommendationPanel.appendChild(empty);
+          return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "recommendation-grid";
+        suggestionResult.recommendations.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "recommendation-card";
+
+          const top = document.createElement("div");
+          top.className = "row-between";
+          const title = document.createElement("strong");
+          title.textContent = item.title || "Prodotto consigliato";
+          top.appendChild(title);
+          const score = document.createElement("span");
+          score.className = "score-pill";
+          score.textContent = "score " + Number(item.score || 0).toFixed(2);
+          top.appendChild(score);
+          card.appendChild(top);
+
+          const meta = document.createElement("div");
+          meta.className = "attachment-meta";
+          [item.source, item.currency_code, item.available_for_sale ? "available" : "unavailable"]
+            .filter(Boolean)
+            .forEach((value) => {
+              const pill = document.createElement("span");
+              pill.className = "pill";
+              pill.textContent = value;
+              meta.appendChild(pill);
+            });
+          card.appendChild(meta);
+
+          const reason = document.createElement("p");
+          reason.className = "helper-copy";
+          reason.textContent =
+            item.reasons?.length
+              ? item.reasons.join(" · ")
+              : "Suggerimento generato dal recommendation-service.";
+          card.appendChild(reason);
+
+          const actions = document.createElement("div");
+          actions.className = "toolbar";
+
+          if (item.online_store_url) {
+            const link = document.createElement("a");
+            link.className = "product-link";
+            link.href = item.online_store_url;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.textContent = "Apri PDP";
+            actions.appendChild(link);
+          }
+
+          const push = document.createElement("button");
+          push.type = "button";
+          push.className = "subtle-button";
+          push.textContent = "Invia nel widget";
+          push.addEventListener("click", () => {
+            pushProductIds([item.product_id], suggestionResult.query_text || null);
+          });
+          actions.appendChild(push);
+          card.appendChild(actions);
+
+          grid.appendChild(card);
+        });
+        elements.recommendationPanel.appendChild(grid);
+      }
+
+      function renderConversationList() {
+        elements.conversationCount.textContent = String(state.conversations.length);
+        elements.conversationList.innerHTML = "";
+
+        if (!bootstrap.shop_id) {
+          elements.conversationList.innerHTML =
+            '<div class="empty-state">Manca lo shop_id: non posso caricare l\'inbox.</div>';
+          return;
+        }
+
+        if (!state.conversations.length) {
+          elements.conversationList.innerHTML =
+            '<div class="empty-state">Nessuna conversazione trovata per i filtri correnti.</div>';
+          return;
+        }
+
+        state.conversations.forEach((conversation) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className =
+            "conversation-card" +
+            (conversation.id === state.selectedConversationId ? " is-selected" : "");
+          button.addEventListener("click", () => selectConversation(conversation.id));
+
+          const top = document.createElement("div");
+          top.className = "conversation-topline";
+          const statusPill = document.createElement("span");
+          statusPill.className = "pill";
+          statusPill.textContent = conversation.status;
+          top.appendChild(statusPill);
+
+          if (conversation.unread_count_operator > 0) {
+            const unread = document.createElement("span");
+            unread.className = "pill";
+            unread.textContent = conversation.unread_count_operator + " unread";
+            top.appendChild(unread);
+          }
+
+          const channel = document.createElement("span");
+          channel.className = "pill";
+          channel.textContent = conversation.channel;
+          top.appendChild(channel);
+          button.appendChild(top);
+
+          const title = document.createElement("h3");
+          title.className = "conversation-title";
+          title.textContent =
+            conversation.subject ||
+            conversation.last_message_preview ||
+            "Conversazione " + conversation.id.slice(0, 8);
+          button.appendChild(title);
+
+          const preview = document.createElement("p");
+          preview.className = "conversation-preview";
+          preview.textContent =
+            clip(conversation.last_message_preview, 140) ||
+            "Nessun messaggio ancora registrato.";
+          button.appendChild(preview);
+
+          const meta = document.createElement("div");
+          meta.className = "conversation-meta";
+
+          const updated = document.createElement("small");
+          updated.textContent = "Ultimo messaggio: " + formatDate(conversation.last_message_at);
+          meta.appendChild(updated);
+
+          if (conversation.customer_id) {
+            const customer = document.createElement("small");
+            customer.className = "mono";
+            customer.textContent = "Customer " + conversation.customer_id.slice(0, 8);
+            meta.appendChild(customer);
+          }
+
+          button.appendChild(meta);
+          elements.conversationList.appendChild(button);
+        });
+      }
+
+      function renderConversationSummary() {
+        const conversation = state.selectedConversation;
+        elements.conversationSummary.innerHTML = "";
+
+        if (!conversation) {
+          elements.conversationSummary.innerHTML =
+            '<div class="empty-state">Nessuna conversazione selezionata.</div>';
+          elements.conversationSubtitle.textContent =
+            "Seleziona una conversazione dalla inbox per vedere i messaggi e rispondere.";
+          return;
+        }
+
+        elements.conversationSubtitle.textContent =
+          "Canale " +
+          conversation.channel +
+          " · ultimo messaggio " +
+          formatDate(conversation.last_message_at);
+
+        const title = document.createElement("h3");
+        title.textContent =
+          conversation.subject ||
+          conversation.last_message_preview ||
+          "Conversazione " + conversation.id;
+        elements.conversationSummary.appendChild(title);
+
+        const badges = document.createElement("div");
+        badges.className = "badge-row";
+        [
+          ["Status", conversation.status],
+          ["Unread operatore", String(conversation.unread_count_operator)],
+          ["Unread customer", String(conversation.unread_count_customer)],
+          ["Customer ID", conversation.customer_id || "n/d"],
+          ["Conversation ID", conversation.id],
+        ].forEach(([label, value]) => {
+          const pill = document.createElement("span");
+          pill.className = "pill";
+          pill.innerHTML =
+            "<strong>" +
+            escapeAttr(label) +
+            "</strong> <span class=\"mono\">" +
+            escapeAttr(value) +
+            "</span>";
+          badges.appendChild(pill);
+        });
+        elements.conversationSummary.appendChild(badges);
+
+        if (conversation.conversation_payload && Object.keys(conversation.conversation_payload).length) {
+          const note = document.createElement("div");
+          note.className = "section-note mono";
+          note.textContent = JSON.stringify(conversation.conversation_payload, null, 2);
+          elements.conversationSummary.appendChild(note);
+        }
+      }
+
+      function renderTranscript(container, messages, mode) {
+        container.innerHTML = "";
+        if (!messages.length) {
+          container.innerHTML =
+            '<div class="empty-state">Nessun messaggio ancora disponibile per questa conversazione.</div>';
+          return;
+        }
+
+        messages.forEach((message) => {
+          const isOperator = message.sender_type === "operator";
+          const row = document.createElement("div");
+          row.className =
+            mode === "widget"
+              ? "widget-message" + (isOperator ? " operator" : "")
+              : "message-row" + (isOperator ? " operator" : "");
+
+          const bubble = document.createElement("div");
+          bubble.className = mode === "widget" ? "" : "message-bubble";
+
+          const label = document.createElement("div");
+          label.className = mode === "widget" ? "meta-copy" : "bubble-label";
+          label.textContent =
+            (isOperator ? "Operatore" : "Customer") + " · " + formatDate(message.sent_at);
+          bubble.appendChild(label);
+
+          if (message.body_text) {
+            const body = document.createElement("p");
+            body.className = "message-body";
+            body.textContent = message.body_text;
+            bubble.appendChild(body);
+          }
+
+          const productItems = getProductItemsFromMessage(message);
+          if (productItems.length) {
+            const carousel = document.createElement("div");
+            carousel.className = "carousel";
+            productItems.forEach((item) => {
+              carousel.appendChild(createProductCard(item, { compact: true }));
+            });
+            bubble.appendChild(carousel);
+          }
+
+          appendAttachmentCards(bubble, message);
+
+          if (
+            !message.body_text &&
+            !productItems.length &&
+            (!Array.isArray(message.attachments) || !message.attachments.length)
+          ) {
+            const fallback = document.createElement("p");
+            fallback.className = "message-body";
+            fallback.textContent = "Messaggio " + message.message_type;
+            bubble.appendChild(fallback);
+          }
+
+          row.appendChild(bubble);
+          container.appendChild(row);
+        });
+      }
+
+      function renderWidgetSpotlight() {
+        elements.widgetSpotlight.innerHTML = "";
+        const productMessage = latestProductMessage();
+
+        if (!productMessage) {
+          elements.widgetSpotlight.innerHTML =
+            '<div class="empty-state">Nessun prodotto pushato ancora. La prima product card apparira\' qui.</div>';
+          return;
+        }
+
+        const header = document.createElement("div");
+        header.className = "spotlight-header";
+        const title = document.createElement("strong");
+        title.textContent = "Spotlight prodotto";
+        header.appendChild(title);
+
+        const meta = document.createElement("span");
+        meta.className = "meta-copy";
+        meta.textContent =
+          getProductItemsFromMessage(productMessage).length > 1
+            ? "Carousel live"
+            : "Card singola";
+        header.appendChild(meta);
+        elements.widgetSpotlight.appendChild(header);
+
+        if (productMessage.body_text) {
+          const text = document.createElement("p");
+          text.className = "helper-copy";
+          text.textContent = productMessage.body_text;
+          elements.widgetSpotlight.appendChild(text);
+        }
+
+        const carousel = document.createElement("div");
+        carousel.className = "carousel";
+        getProductItemsFromMessage(productMessage).forEach((item) => {
+          carousel.appendChild(createProductCard(item, { compact: false }));
+        });
+        elements.widgetSpotlight.appendChild(carousel);
+      }
+
+      function renderWidgetMirror() {
+        const conversation = state.selectedConversation;
+        elements.widgetPreviewSubtitle.textContent = conversation
+          ? "Conversazione " + conversation.id.slice(0, 8) + " · " + conversation.channel
+          : "Apri una conversazione per vedere come appare lato customer.";
+        elements.widgetPreviewBadge.textContent = conversation ? "Live mirror" : "Idle";
+        renderWidgetSpotlight();
+        renderTranscript(elements.widgetTranscriptPreview, state.messages, "widget");
+      }
+
+      function renderCustomerPanel() {
+        elements.customerPanel.innerHTML = "";
+        const conversation = state.selectedConversation;
+
+        if (!conversation) {
+          elements.customerPanel.innerHTML =
+            '<div class="empty-state">Seleziona prima una conversazione.</div>';
+          return;
+        }
+
+        if (!conversation.customer_id) {
+          elements.customerPanel.innerHTML =
+            '<div class="empty-state">Questa conversazione non e\' agganciata a un customer loggato.</div>';
+          return;
+        }
+
+        if (!state.customer) {
+          elements.customerPanel.innerHTML =
+            '<div class="empty-state">Sto caricando il customer snapshot dal backend...</div>';
+          return;
+        }
+
+        const facts = [
+          ["Email", state.customer.email || "non disponibile"],
+          ["Customer ID", state.customer.id],
+          ["Shopify customer", state.customer.shopify_customer_id],
+          ["Order count", String(state.customer.order_count ?? 0)],
+          [
+            "Total spent",
+            state.customer.total_spent_amount != null
+              ? String(state.customer.total_spent_amount) +
+                " " +
+                String(state.customer.total_spent_currency_code || "")
+              : "non disponibile",
+          ],
+          ["Ultimo sync Shopify", formatDate(state.customer.shopify_updated_at)],
+          ["Ultima attivita'", formatDate(state.customer.last_seen_at)],
+        ];
+
+        facts.forEach(([label, value]) => {
+          const tile = document.createElement("div");
+          tile.className = "fact-tile";
+          tile.innerHTML =
+            "<strong>" + escapeAttr(label) + "</strong><span class=\"mono\">" + escapeAttr(value) + "</span>";
+          elements.customerPanel.appendChild(tile);
+        });
+
+        const note = document.createElement("div");
+        note.className = "section-note";
+        note.textContent =
+          "Storico ordini dettagliato non disponibile in questo backend: oggi abbiamo solo order_count e total_spent sul customer sync. Per una vista ordini completa serve una sync dedicata degli ordini Shopify.";
+        elements.customerPanel.appendChild(note);
+      }
+
+      function selectedProductsArray() {
+        return Array.from(state.selectedProducts.values());
+      }
+
+      function hasProductSearchContext() {
+        return Boolean(String(bootstrap.shop_id || "").trim());
+      }
+
+      function hasActiveProductFilters() {
+        return Object.entries(filterFields).some(([key, field]) => {
+          const value = String(field.value || "").trim();
+          if (!value) {
+            return false;
+          }
+          if (key === "sort" && value === "relevance") {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function renderSelectionBar() {
+        const selected = selectedProductsArray();
+        elements.selectionSummary.textContent = selected.length
+          ? selected.length + " prodotti pronti per il push"
+          : "Nessun prodotto selezionato.";
+        elements.selectedProducts.innerHTML = "";
+
+        if (!selected.length) {
+          const hint = document.createElement("span");
+          hint.className = "helper-copy";
+          hint.textContent = "Seleziona uno o piu' prodotti dai risultati.";
+          elements.selectedProducts.appendChild(hint);
+        } else {
+          selected.forEach((product) => {
+            const chip = document.createElement("span");
+            chip.className = "selected-chip";
+            chip.innerHTML =
+              "<span>" + escapeAttr(product.title) + "</span><button type=\"button\">Rimuovi</button>";
+            chip.querySelector("button").addEventListener("click", () => {
+              state.selectedProducts.delete(product.id);
+              renderSelectionBar();
+              renderCatalogResults();
+            });
+            elements.selectedProducts.appendChild(chip);
+          });
+        }
+
+        elements.pushProducts.disabled = !selected.length || !state.selectedConversationId;
+        elements.clearSelection.disabled = !selected.length;
+      }
+
+      function semanticSearchParams() {
+        const params = new URLSearchParams();
+        const queryText = String(filterFields.query.value || "").trim();
+        if (queryText) {
+          params.set("query_text", queryText);
+        } else if (state.selectedConversationId) {
+          params.set("conversation_id", state.selectedConversationId);
+        }
+
+        [
+          "title",
+          "sku",
+          "category",
+          "collection_handle",
+          "min_price",
+          "max_price",
+          "available",
+          "tag",
+          "metafield_key",
+          "metafield_value",
+        ].forEach((key) => {
+          const value = String(filterFields[key].value || "").trim();
+          if (value) {
+            params.set(key, value);
+          }
+        });
+        params.set("top_k", "12");
+        return params;
+      }
+
+      function renderCatalogResults() {
+        elements.catalogResults.innerHTML = "";
+
+        if (!state.products.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          if (!hasProductSearchContext()) {
+            empty.textContent =
+              "Ricerca catalogo non disponibile: il contesto shop non e' stato risolto dal backend.";
+          } else if (!hasActiveProductFilters()) {
+            empty.textContent =
+              "Il catalogo locale e' vuoto o non e' stato sincronizzato ancora. Avvia una sync prodotti e riprova la ricerca.";
+          } else {
+            empty.textContent = "Nessun prodotto da mostrare per i filtri correnti.";
+          }
+          elements.catalogResults.appendChild(empty);
+
+          if (hasProductSearchContext() && !hasActiveProductFilters()) {
+            const actionRow = document.createElement("div");
+            actionRow.className = "action-row";
+            const syncButton = document.createElement("button");
+            syncButton.type = "button";
+            syncButton.className = "ghost-button";
+            syncButton.textContent = state.loading.syncingProducts
+              ? "Sync in corso..."
+              : "Avvia sync catalogo";
+            syncButton.disabled = state.loading.syncingProducts;
+            syncButton.addEventListener("click", enqueueProductSync);
+            actionRow.appendChild(syncButton);
+            elements.catalogResults.appendChild(actionRow);
+          }
+
+          elements.loadMoreProducts.classList.add("hidden");
+          return;
+        }
+
+        state.products.forEach((product) => {
+          const selected = state.selectedProducts.has(product.id);
+          const card = document.createElement("article");
+          card.className = "result-card";
+
+          const top = document.createElement("div");
+          top.className = "result-topline";
+
+          const copy = document.createElement("div");
+          copy.className = "stack";
+          copy.style.gap = "8px";
+
+          const title = document.createElement("h4");
+          title.className = "result-title";
+          title.textContent = product.title;
+          copy.appendChild(title);
+
+          const price = document.createElement("p");
+          price.className = "helper-copy";
+          price.textContent =
+            [product.vendor, product.category, formatPrice({ price: {
+              min_amount: product.price_min_amount,
+              max_amount: product.price_max_amount,
+              currency_code: product.currency_code,
+            } })]
+              .filter(Boolean)
+              .join(" · ");
+          copy.appendChild(price);
+
+          top.appendChild(copy);
+
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = selected ? "subtle-button" : "ghost-button";
+          toggle.textContent = selected ? "Selezionato" : "Seleziona";
+          toggle.addEventListener("click", () => {
+            if (state.selectedProducts.has(product.id)) {
+              state.selectedProducts.delete(product.id);
+            } else {
+              state.selectedProducts.set(product.id, product);
+            }
+            renderSelectionBar();
+            renderCatalogResults();
+          });
+          top.appendChild(toggle);
+          card.appendChild(top);
+
+          const meta = document.createElement("div");
+          meta.className = "result-meta";
+          [
+            product.available_for_sale ? "Disponibile" : "Non disponibile",
+            product.handle ? "handle:" + product.handle : null,
+            product.status,
+            product._semantic ? "semantic" : null,
+            typeof product._rankingScore === "number"
+              ? "score:" + product._rankingScore.toFixed(2)
+              : null,
+          ]
+            .filter(Boolean)
+            .forEach((value) => {
+              const pill = document.createElement("span");
+              pill.className = "pill";
+              pill.textContent = value;
+              meta.appendChild(pill);
+            });
+          card.appendChild(meta);
+
+          const bottom = document.createElement("div");
+          bottom.className = "action-row";
+
+          const hint = document.createElement("small");
+          hint.className = "meta-copy";
+          const tags = Array.isArray(product.tags) && product.tags.length
+            ? "tag: " + product.tags.slice(0, 3).join(", ")
+            : product._matchReason || "nessun tag visibile";
+          hint.textContent = tags;
+          bottom.appendChild(hint);
+
+          if (product.online_store_url) {
+            const link = document.createElement("a");
+            link.className = "product-link";
+            link.href = product.online_store_url;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.textContent = "Apri PDP";
+            bottom.appendChild(link);
+          }
+
+          const reindex = document.createElement("button");
+          reindex.type = "button";
+          reindex.className = "ghost-button";
+          reindex.textContent = state.reindexingProductIds.has(product.id)
+            ? "Reindex in corso..."
+            : "Reindicizza AI";
+          reindex.disabled = state.reindexingProductIds.has(product.id);
+          reindex.addEventListener("click", () => reindexProduct(product.id));
+          bottom.appendChild(reindex);
+
+          card.appendChild(bottom);
+          elements.catalogResults.appendChild(card);
+        });
+
+        elements.loadMoreProducts.classList.toggle(
+          "hidden",
+          !state.nextCursor || state.catalogMode === "semantic",
+        );
+      }
+
+      function collectProductFilters() {
+        const params = new URLSearchParams();
+        Object.entries(filterFields).forEach(([key, field]) => {
+          const value = String(field.value || "").trim();
+          if (value) {
+            params.set(key, value);
+          }
+        });
+        params.set("limit", "12");
+        return params;
+      }
+
+      function conversationContextKey() {
+        const latestMessageId = state.messages.length
+          ? String(state.messages[state.messages.length - 1].id || "")
+          : "";
+        const latestAttachmentUpdate = state.messages
+          .flatMap((message) =>
+            Array.isArray(message.attachments) ? message.attachments : [],
+          )
+          .map((attachment) => String(attachment.updated_at || ""))
+          .sort()
+          .pop();
+
+        return [
+          String(state.selectedConversationId || ""),
+          latestMessageId,
+          String(latestAttachmentUpdate || ""),
+        ].join(":");
+      }
+
+      function normalizeSemanticProduct(item) {
+        return {
+          id: item.product_id,
+          shopify_product_id: item.shopify_product_id,
+          handle: item.handle,
+          title: item.title,
+          vendor: item.vendor,
+          category: item.category,
+          status: "ai_match",
+          available_for_sale: Boolean(item.available_for_sale),
+          price_min_amount: item.price_min_amount,
+          price_max_amount: item.price_max_amount,
+          currency_code: item.currency_code,
+          image_url: item.image_url,
+          online_store_url: item.online_store_url,
+          tags: Array.isArray(item.tags) ? item.tags : [],
+          _semantic: true,
+          _rankingScore: item.ranking_score,
+          _matchReason: item.match_reason,
+        };
+      }
+
+      async function loadConversations(silent) {
+        if (!bootstrap.shop_id || state.loading.conversations) {
+          return;
+        }
+        state.loading.conversations = true;
+        try {
+          const params = new URLSearchParams();
+          params.set("limit", "40");
+          if (elements.conversationStatusFilter.value) {
+            params.set("status", elements.conversationStatusFilter.value);
+          }
+          const conversations = await apiRequest("/conversations?" + params.toString());
+          state.conversations = Array.isArray(conversations) ? conversations : [];
+          renderConversationList();
+
+          if (!state.selectedConversationId && state.conversations.length) {
+            await selectConversation(state.conversations[0].id);
+            return;
+          }
+
+          if (
+            state.selectedConversationId &&
+            !state.conversations.some((item) => item.id === state.selectedConversationId)
+          ) {
+            state.selectedConversationId = null;
+            state.selectedConversation = null;
+            state.messages = [];
+            state.customer = null;
+            state.ai.lastConversationKey = null;
+            state.ai.intent = null;
+            state.ai.suggestions = null;
+            await startConversationRealtime();
+            renderConversationList();
+            renderConversationSummary();
+            renderTranscript(elements.operatorTranscript, [], "operator");
+            renderWidgetMirror();
+            renderCustomerPanel();
+            renderAiPanel();
+          }
+        } catch (error) {
+          if (!silent) {
+            showActivity("Impossibile caricare l'inbox: " + (error.message || error), "critical");
+          }
+        } finally {
+          state.loading.conversations = false;
+        }
+      }
+
+      async function loadCustomerSnapshot(customerId, silent) {
+        if (!customerId) {
+          state.customer = null;
+          renderCustomerPanel();
+          return;
+        }
+
+        try {
+          state.customer = await apiRequest("/customers/" + encodeURIComponent(customerId));
+          renderCustomerPanel();
+        } catch (error) {
+          state.customer = null;
+          renderCustomerPanel();
+          if (!silent) {
+            showActivity(
+              "Non sono riuscito a recuperare il customer snapshot: " + (error.message || error),
+              "warning",
+            );
+          }
+        }
+      }
+
+      async function refreshAiInsights(options = {}) {
+        if (!state.selectedConversationId) {
+          state.ai.lastConversationKey = null;
+          state.ai.intent = null;
+          state.ai.suggestions = null;
+          renderAiPanel();
+          return;
+        }
+
+        const conversationKey =
+          state.selectedConversationId + ":" + conversationAiKey(state.messages);
+        if (!options.force && state.ai.lastConversationKey === conversationKey) {
+          renderAiPanel();
+          return;
+        }
+
+        state.ai.loading = true;
+        renderAiPanel();
+
+        const [intentResult, suggestionResult] = await Promise.allSettled([
+          apiRequest("/ai/conversations/" + encodeURIComponent(state.selectedConversationId) + "/intent"),
+          apiRequest(
+            "/ai/conversations/" + encodeURIComponent(state.selectedConversationId) + "/suggestions",
+          ),
+        ]);
+
+        state.ai.intent = intentResult.status === "fulfilled" ? intentResult.value : null;
+        state.ai.suggestions =
+          suggestionResult.status === "fulfilled" ? suggestionResult.value : null;
+        state.ai.loading = false;
+
+        if (intentResult.status === "fulfilled" || suggestionResult.status === "fulfilled") {
+          state.ai.lastConversationKey = conversationKey;
+        }
+
+        if (
+          intentResult.status === "rejected" &&
+          suggestionResult.status === "rejected" &&
+          !options.silent
+        ) {
+          showActivity(
+            "Aggiornamento AI fallito: " +
+              ((suggestionResult.reason && suggestionResult.reason.message) ||
+                (intentResult.reason && intentResult.reason.message) ||
+                "errore sconosciuto"),
+            "warning",
+          );
+        }
+
+        renderAiPanel();
+      }
+
+      async function maybeMarkConversationRead(messages) {
+        if (!bootstrap.operator?.id || !state.selectedConversationId || !messages.length) {
+          return;
+        }
+
+        try {
+          await apiRequest("/conversations/" + state.selectedConversationId + "/read", {
+            method: "POST",
+            body: {
+              last_read_message_id: messages[messages.length - 1].id,
+            },
+          });
+        } catch (error) {
+          // Ignore read marker failures in the UI loop.
+        }
+      }
+
+      async function loadSelectedConversation(silent) {
+        if (!state.selectedConversationId || state.loading.conversation) {
+          return;
+        }
+
+        state.loading.conversation = true;
+        try {
+          const [conversation, messages] = await Promise.all([
+            apiRequest("/conversations/" + encodeURIComponent(state.selectedConversationId)),
+            apiRequest(
+              "/conversations/" +
+                encodeURIComponent(state.selectedConversationId) +
+                "/messages?limit=100",
+            ),
+          ]);
+
+          state.selectedConversation = conversation;
+          state.messages = Array.isArray(messages) ? messages : [];
+
+          renderConversationList();
+          renderConversationSummary();
+          renderTranscript(elements.operatorTranscript, state.messages, "operator");
+          renderWidgetMirror();
+          await loadCustomerSnapshot(conversation.customer_id, true);
+          renderSelectionBar();
+          await refreshAiInsights({ force: !silent, silent });
+
+          if (!silent && conversation.unread_count_operator > 0) {
+            await maybeMarkConversationRead(state.messages);
+            await loadConversations(true);
+          }
+        } catch (error) {
+          if (!silent) {
+            showActivity(
+              "Non sono riuscito a caricare la conversazione selezionata: " +
+                (error.message || error),
+              "critical",
+            );
+          }
+        } finally {
+          state.loading.conversation = false;
+        }
+      }
+
+      async function selectConversation(conversationId) {
+        state.selectedConversationId = conversationId;
+        state.ai.lastConversationKey = null;
+        state.ai.intent = null;
+        state.ai.suggestions = null;
+        renderConversationList();
+        renderConversationSummary();
+        renderSelectionBar();
+        renderAiPanel();
+        await loadSelectedConversation(false);
+        await startConversationRealtime();
+      }
+
+      async function sendMessage(event) {
+        event.preventDefault();
+
+        const bodyText = String(elements.messageBody.value || "").trim();
+        if (!state.selectedConversationId) {
+          showActivity("Seleziona prima una conversazione.", "warning");
+          return;
+        }
+        if (!bodyText) {
+          showActivity("Scrivi un messaggio prima di inviare.", "warning");
+          return;
+        }
+        if (state.loading.sendingMessage) {
+          return;
+        }
+
+        state.loading.sendingMessage = true;
+        elements.sendMessage.disabled = true;
+
+        try {
+          await apiRequest(
+            "/conversations/" + encodeURIComponent(state.selectedConversationId) + "/messages",
+            {
+              method: "POST",
+              body: {
+                body_text: bodyText,
+              },
+            },
+          );
+          elements.messageBody.value = "";
+          clearActivity();
+          toast("Messaggio inviato.");
+          await loadSelectedConversation(true);
+          await loadConversations(true);
+        } catch (error) {
+          showActivity("Invio messaggio fallito: " + (error.message || error), "critical");
+          toast("Invio messaggio fallito.", true);
+        } finally {
+          state.loading.sendingMessage = false;
+          elements.sendMessage.disabled = false;
+        }
+      }
+
+      async function searchProducts(options = {}) {
+        if (!hasProductSearchContext()) {
+          showActivity(
+            "Ricerca catalogo non disponibile: il backend non ha risolto uno shop_id valido per questo store.",
+            "warning",
+          );
+          return;
+        }
+
+        if (state.loading.products) {
+          return;
+        }
+
+        state.loading.products = true;
+        elements.searchProducts.disabled = true;
+        elements.semanticSearchProducts.disabled = true;
+        elements.syncProducts.disabled = true;
+        elements.loadMoreProducts.disabled = true;
+
+        try {
+          const params = collectProductFilters();
+          if (options.cursor) {
+            params.set("cursor", options.cursor);
+          }
+          const response = await apiRequest("/products/search?" + params.toString());
+          const items = Array.isArray(response.items) ? response.items : [];
+          state.catalogMode = "keyword";
+          state.semanticSearchMeta = null;
+          state.products = options.append ? state.products.concat(items) : items;
+          state.nextCursor = response.next_cursor || null;
+          renderCatalogResults();
+          renderSelectionBar();
+          clearActivity();
+        } catch (error) {
+          showActivity("Ricerca catalogo fallita: " + (error.message || error), "critical");
+        } finally {
+          state.loading.products = false;
+          elements.searchProducts.disabled = false;
+          elements.semanticSearchProducts.disabled = false;
+          elements.syncProducts.disabled = state.loading.syncingProducts;
+          elements.loadMoreProducts.disabled = false;
+        }
+      }
+
+      async function semanticSearchProducts() {
+        if (!hasProductSearchContext()) {
+          showActivity(
+            "Ricerca AI non disponibile: il backend non ha risolto uno shop_id valido per questo store.",
+            "warning",
+          );
+          return;
+        }
+
+        if (state.loading.products) {
+          return;
+        }
+
+        const params = semanticSearchParams();
+        if (!params.get("query_text") && !params.get("conversation_id")) {
+          showActivity(
+            "Per la semantic search serve una query libera oppure una conversazione selezionata.",
+            "warning",
+          );
+          return;
+        }
+
+        state.loading.products = true;
+        elements.searchProducts.disabled = true;
+        elements.semanticSearchProducts.disabled = true;
+        elements.syncProducts.disabled = true;
+
+        try {
+          const response = await apiRequest("/ai/products/semantic-search?" + params.toString());
+          const result = response.result || {};
+          state.catalogMode = "semantic";
+          state.semanticSearchMeta = {
+            aiRequestId: response.ai_request_id,
+            queryText: result.query_text || "",
+          };
+          state.products = Array.isArray(result.items)
+            ? result.items.map(semanticCatalogItem)
+            : [];
+          state.nextCursor = null;
+          renderCatalogResults();
+          renderSelectionBar();
+          showActivity(
+            "Semantic search completata su query `" +
+              (result.query_text || params.get("query_text") || "conversation context") +
+              "`.",
+            "success",
+          );
+        } catch (error) {
+          showActivity("Ricerca AI fallita: " + (error.message || error), "critical");
+        } finally {
+          state.loading.products = false;
+          elements.searchProducts.disabled = false;
+          elements.semanticSearchProducts.disabled = false;
+          elements.syncProducts.disabled = false;
+        }
+      }
+
+      async function enqueueProductSync() {
+        if (!hasProductSearchContext()) {
+          showActivity(
+            "Sync catalogo non disponibile: il backend non ha risolto uno shop_id valido per questo store.",
+            "warning",
+          );
+          return;
+        }
+
+        if (state.loading.syncingProducts) {
+          return;
+        }
+
+        state.loading.syncingProducts = true;
+        elements.syncProducts.disabled = true;
+        elements.searchProducts.disabled = true;
+
+        try {
+          const payload = await apiRequest("/products/sync/full", {
+            method: "POST",
+          });
+          showActivity(
+            "Sync catalogo accodata con successo. Appena il worker completa il job, rilancia la ricerca dal pannello.",
+            "success",
+          );
+          toast("Sync catalogo accodata.");
+          if (payload?.job_id) {
+            console.info("full catalog sync enqueued", payload);
+          }
+          renderCatalogResults();
+        } catch (error) {
+          showActivity(
+            "Sync catalogo fallita: " + (error.message || error),
+            "critical",
+          );
+          toast("Sync catalogo fallita.", true);
+        } finally {
+          state.loading.syncingProducts = false;
+          elements.syncProducts.disabled = false;
+          elements.searchProducts.disabled = false;
+          renderCatalogResults();
+        }
+      }
+
+      async function pushProductIds(productIds, bodyText) {
+        if (!state.selectedConversationId) {
+          showActivity("Seleziona una conversazione prima del product push.", "warning");
+          return false;
+        }
+        if (!productIds.length) {
+          showActivity("Seleziona almeno un prodotto prima del push.", "warning");
+          return false;
+        }
+        if (state.loading.pushingProducts) {
+          return false;
+        }
+
+        state.loading.pushingProducts = true;
+        elements.pushProducts.disabled = true;
+
+        try {
+          await apiRequest(
+            "/conversations/" +
+              encodeURIComponent(state.selectedConversationId) +
+              "/messages/product-push",
+            {
+              method: "POST",
+              body: {
+                product_ids: productIds,
+                body_text: bodyText,
+              },
+            },
+          );
+          toast("Product push inviato al widget.");
+          await loadSelectedConversation(true);
+          await loadConversations(true);
+          return true;
+        } catch (error) {
+          showActivity("Product push fallito: " + (error.message || error), "critical");
+          toast("Product push fallito.", true);
+          return false;
+        } finally {
+          state.loading.pushingProducts = false;
+          elements.pushProducts.disabled = false;
+        }
+      }
+
+      async function pushProducts() {
+        const selected = selectedProductsArray();
+        const pushed = await pushProductIds(
+          selected.map((item) => item.id),
+          String(elements.catalogBodyText.value || "").trim() || null,
+        );
+        if (!pushed) {
+          return;
+        }
+
+        state.selectedProducts.clear();
+        elements.catalogBodyText.value = "";
+        renderSelectionBar();
+        renderCatalogResults();
+      }
+
+      async function reindexProduct(productId) {
+        if (!productId || state.reindexingProductIds.has(productId)) {
+          return;
+        }
+
+        state.reindexingProductIds.add(productId);
+        renderCatalogResults();
+        try {
+          await apiRequest("/ai/reindex/product/" + encodeURIComponent(productId), {
+            method: "POST",
+          });
+          toast("Embedding rigenerato.");
+          if (state.catalogMode === "semantic") {
+            await refreshAiInsights({ force: true, silent: true });
+          }
+        } catch (error) {
+          showActivity("Reindex AI fallito: " + (error.message || error), "critical");
+          toast("Reindex AI fallito.", true);
+        } finally {
+          state.reindexingProductIds.delete(productId);
+          renderCatalogResults();
+        }
+      }
+
+      async function sendAttachment() {
+        if (!state.selectedConversationId) {
+          showActivity("Seleziona una conversazione prima di inviare un attachment.", "warning");
+          return;
+        }
+        const file = elements.attachmentFile.files && elements.attachmentFile.files[0];
+        if (!file) {
+          showActivity("Scegli un file prima di inviare l'attachment.", "warning");
+          return;
+        }
+        if (state.loading.sendingAttachment) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.set("file", file);
+        formData.set("file_name", file.name);
+        if (file.type) {
+          formData.set("mime_type", file.type);
+        }
+        const bodyText = String(elements.messageBody.value || "").trim();
+        if (bodyText) {
+          formData.set("body_text", bodyText);
+        }
+
+        state.loading.sendingAttachment = true;
+        elements.sendAttachment.disabled = true;
+
+        try {
+          await apiFormRequest(
+            "/conversations/" +
+              encodeURIComponent(state.selectedConversationId) +
+              "/messages/attachment",
+            formData,
+          );
+          elements.attachmentFile.value = "";
+          elements.messageBody.value = "";
+          toast("Attachment inviato.");
+          await loadSelectedConversation(true);
+          await loadConversations(true);
+        } catch (error) {
+          showActivity("Invio attachment fallito: " + (error.message || error), "critical");
+          toast("Invio attachment fallito.", true);
+        } finally {
+          state.loading.sendingAttachment = false;
+          elements.sendAttachment.disabled = false;
+        }
+      }
+
+      function startPolling() {
+        stopPolling();
+
+        inboxPollHandle = window.setInterval(() => {
+          loadConversations(true);
+        }, POLL_INTERVAL_MS);
+
+        messagePollHandle = window.setInterval(() => {
+          loadSelectedConversation(true);
+        }, POLL_INTERVAL_MS);
+      }
+
+      function hydrateContext() {
+        setBanner(elements.contextBanner, contextBannerConfig());
+        setShopStatusDot();
+
+        elements.heroShopDomain.textContent = bootstrap.shop_domain || "Non disponibile";
+        elements.heroShopId.textContent = bootstrap.shop_id || "Non risolto";
+        elements.heroOperator.textContent = operatorSummaryText();
+
+        const widgetHref = widgetDemoHref();
+        const themeHref = themeEditorAppEmbedHref();
+        const externalDashboardConfigured = Boolean(
+          String(bootstrap.external_dashboard_url || "").trim(),
+        );
+        elements.heroWidgetLink.href = widgetHref;
+        elements.openWidgetDemo.href = widgetHref;
+        elements.widgetNavLink.href = widgetHref;
+
+        if (themeHref) {
+          elements.heroThemeLink.href = themeHref;
+          elements.openThemeEditor.href = themeHref;
+        } else {
+          elements.heroThemeLink.removeAttribute("href");
+          elements.openThemeEditor.removeAttribute("href");
+          elements.heroThemeLink.textContent =
+            "Link disponibile appena il contesto shop e la chiave Shopify sono presenti";
+          elements.openThemeEditor.textContent = "Theme Editor non disponibile";
+        }
+
+        elements.openExternalDashboard.disabled =
+          !externalDashboardConfigured || !Boolean(bootstrap.shop_domain);
+        if (externalDashboardConfigured) {
+          elements.openExternalDashboard.textContent = "Apri dashboard esterna";
+        } else {
+          elements.openExternalDashboard.textContent = "Dashboard esterna non configurata";
+        }
+
+        document.querySelectorAll("[data-preserve-query]").forEach((node) => {
+          node.setAttribute("href", preserveQuery(node.getAttribute("href")));
+        });
+
+        renderConversationList();
+        renderConversationSummary();
+        renderTranscript(elements.operatorTranscript, [], "operator");
+        renderWidgetMirror();
+        renderCustomerPanel();
+        renderAiPanel();
+        renderSelectionBar();
+      }
+
+      elements.reloadAction.addEventListener("click", () => {
+        window.location.href = preserveQuery(window.location.pathname);
+      });
+      elements.reloadContextButton.addEventListener("click", () => {
+        hydrateContext();
+        clearActivity();
+      });
+      elements.openExternalDashboard.addEventListener("click", openExternalDashboard);
+      elements.refreshConversations.addEventListener("click", () => {
+        loadConversations(false);
+      });
+      elements.refreshConversation.addEventListener("click", () => {
+        loadSelectedConversation(false);
+      });
+      elements.conversationStatusFilter.addEventListener("change", () => {
+        state.selectedConversationId = null;
+        state.selectedConversation = null;
+        state.messages = [];
+        state.customer = null;
+        state.ai.lastConversationKey = null;
+        state.ai.intent = null;
+        state.ai.suggestions = null;
+        renderAiPanel();
+        loadConversations(false);
+      });
+      elements.messageForm.addEventListener("submit", sendMessage);
+      elements.sendAttachment.addEventListener("click", sendAttachment);
+      elements.messageBody.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+          sendMessage(event);
+        }
+      });
+      elements.refreshIntent.addEventListener("click", () => {
+        refreshAiInsights({ force: true });
+      });
+      elements.searchProducts.addEventListener("click", () => {
+        searchProducts({ append: false });
+      });
+      elements.semanticSearchProducts.addEventListener("click", semanticSearchProducts);
+      elements.syncProducts.addEventListener("click", enqueueProductSync);
+      elements.loadMoreProducts.addEventListener("click", () => {
+        if (state.nextCursor) {
+          searchProducts({ append: true, cursor: state.nextCursor });
+        }
+      });
+      elements.pushProducts.addEventListener("click", pushProducts);
+      elements.clearSelection.addEventListener("click", () => {
+        state.selectedProducts.clear();
+        renderSelectionBar();
+        renderCatalogResults();
+      });
+      Object.values(filterFields).forEach((field) => {
+        field.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            searchProducts({ append: false });
+          }
+        });
+      });
+
+      async function boot() {
+        hydrateContext();
+        await loadConversations(false);
+        const realtimeStarted = await startRealtime();
+        if (!realtimeStarted) {
+          startPolling();
+        }
+        searchProducts({ append: false });
+      }
+
+      window.addEventListener("beforeunload", () => {
+        stopRealtime();
+        stopPolling();
+      });
+
+      boot();
+    </script>
+  </body>
+</html>

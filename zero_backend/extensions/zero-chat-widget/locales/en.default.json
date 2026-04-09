@@ -1,0 +1,36 @@
+{
+  "zero_chat_widget": {
+    "name": "Zero chat app embed",
+    "settings": {
+      "backend_origin": {
+        "label": "Backend origin",
+        "info": "Public backend URL, without extra path segments."
+      },
+      "side": {
+        "label": "Horizontal position",
+        "options": {
+          "right": "Right",
+          "left": "Left"
+        }
+      },
+      "launcher_label": {
+        "label": "Launcher text"
+      },
+      "panel_title": {
+        "label": "Panel title"
+      },
+      "open_by_default": {
+        "label": "Open by default"
+      },
+      "height": {
+        "label": "Panel height"
+      },
+      "offset_x": {
+        "label": "Horizontal offset"
+      },
+      "offset_y": {
+        "label": "Vertical offset"
+      }
+    }
+  }
+}

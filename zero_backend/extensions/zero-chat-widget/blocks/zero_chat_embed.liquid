@@ -1,0 +1,103 @@
+{% liquid
+  assign backend_origin = block.settings.backend_origin | strip
+%}
+
+{% if backend_origin != blank %}
+  {{ 'zero-chat-embed.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'zero-chat-embed.js' | asset_url }}" defer></script>
+
+  <div
+    data-zero-chat-root
+    data-backend-origin="{{ backend_origin | escape }}"
+    data-shop-domain="{{ shop.permanent_domain | escape }}"
+    data-customer-reference="{% if customer %}{{ customer.id | escape }}{% endif %}"
+    data-page-type="{{ request.page_type | escape }}"
+    data-product-id="{% if product %}{{ product.id | escape }}{% endif %}"
+    data-product-handle="{% if product %}{{ product.handle | escape }}{% endif %}"
+    data-product-title="{% if product %}{{ product.title | escape }}{% endif %}"
+    data-product-variant-id="{% if product and product.selected_or_first_available_variant %}{{ product.selected_or_first_available_variant.id | escape }}{% endif %}"
+    data-collection-title="{% if collection %}{{ collection.title | escape }}{% endif %}"
+    data-side="{{ block.settings.side }}"
+    data-launcher-label="{{ block.settings.launcher_label | escape }}"
+    data-panel-title="{{ block.settings.panel_title | escape }}"
+    data-open-by-default="{{ block.settings.open_by_default }}"
+    data-height="{{ block.settings.height }}"
+    data-offset-x="{{ block.settings.offset_x }}"
+    data-offset-y="{{ block.settings.offset_y }}"
+    {{ block.shopify_attributes }}
+  ></div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Zero chat app embed",
+  "target": "body",
+  "settings": [
+    {
+      "type": "text",
+      "id": "backend_origin",
+      "label": "Backend origin",
+      "default": "https://your-public-app-url.example.com",
+      "info": "URL pubblico del backend, senza path aggiuntivi."
+    },
+    {
+      "type": "select",
+      "id": "side",
+      "label": "Posizione orizzontale",
+      "default": "right",
+      "options": [
+        { "value": "right", "label": "Destra" },
+        { "value": "left", "label": "Sinistra" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "launcher_label",
+      "label": "Testo launcher",
+      "default": "Chatta con noi"
+    },
+    {
+      "type": "text",
+      "id": "panel_title",
+      "label": "Titolo pannello",
+      "default": "Zero chat"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_by_default",
+      "label": "Apri di default",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Altezza pannello",
+      "min": 520,
+      "max": 960,
+      "step": 20,
+      "unit": "px",
+      "default": 720
+    },
+    {
+      "type": "range",
+      "id": "offset_x",
+      "label": "Offset orizzontale",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "offset_y",
+      "label": "Offset verticale",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ]
+}
+{% endschema %}

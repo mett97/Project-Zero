@@ -1,0 +1,7 @@
+roles = ["frontend", "backend"]
+auth_callback_path = ["/auth/shopify/callback"]
+webhooks_path = "/auth/shopify/webhooks"
+
+[commands]
+dev = "npm run web:os"
+build = "npm run build:web:os"

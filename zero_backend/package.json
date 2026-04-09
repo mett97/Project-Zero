@@ -1,0 +1,28 @@
+{
+  "name": "zero-chat-shopify-app",
+  "private": true,
+  "workspaces": [
+    "extensions/*"
+  ],
+  "scripts": {
+    "dev": "shopify app dev",
+    "dev:support": "bash ./scripts/dev-support.sh",
+    "dev:support:win": ".\\scripts\\dev-support.bat",
+    "dev:linked": "bash ./scripts/dev-linked.sh",
+    "dev:linked:win": ".\\scripts\\dev-linked.bat",
+    "dev:support:down": "bash ./scripts/dev-support-down.sh",
+    "dev:support:down:win": ".\\scripts\\dev-support-down.bat",
+    "deploy": "shopify app deploy",
+    "config:link": "shopify app config link",
+    "env:pull": "shopify app env pull",
+    "web": "./scripts/shopify-dev.sh",
+    "web:win": ".\\scripts\\shopify-dev.bat",
+    "web:os": "node -e \"require('child_process').spawnSync(process.platform === 'win32' ? 'npm run web:win' : 'npm run web', {shell: true, stdio: 'inherit'})\"",
+    "build:web": "./scripts/shopify-build.sh",
+    "build:web:win": ".\\scripts\\shopify-build.bat",
+    "build:web:os": "node -e \"require('child_process').spawnSync(process.platform === 'win32' ? 'npm run build:web:win' : 'npm run build:web', {shell: true, stdio: 'inherit'})\"",
+    "backend": "cargo run --locked -p backend-api-rust",
+    "worker": "cargo run --locked -p backend-worker-rust",
+    "test:rust": "cargo test --locked -p backend-api-rust"
+  }
+}

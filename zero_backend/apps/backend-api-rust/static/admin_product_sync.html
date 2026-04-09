@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="shopify-api-key" content="__SHOPIFY_API_KEY__" />
+    <title>Shopify Admin - Sincronizzazioni</title>
+    <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+    <script type="module" src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #f1f2f4;
+        color: #303030;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .content-shell {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 20px;
+      }
+
+      .panel {
+        padding: 24px;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow:
+          0 1px 0 rgba(0, 0, 0, 0.08),
+          0 12px 30px rgba(0, 0, 0, 0.05);
+      }
+
+      .panel h2,
+      .panel h3 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+      }
+
+      .copy {
+        margin: 0;
+        color: #5c5f62;
+        line-height: 1.55;
+      }
+
+      .field-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .facts {
+        display: grid;
+        gap: 12px;
+      }
+
+      .fact {
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #f6f6f7;
+      }
+
+      .fact strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      pre {
+        margin: 0;
+        overflow: auto;
+        padding: 16px;
+        border-radius: 14px;
+        background: #111827;
+        color: #f9fafb;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        font-family:
+          "SFMono-Regular",
+          ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+      }
+
+      code {
+        font-family:
+          "SFMono-Regular",
+          ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (min-width: 920px) {
+        .layout {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 20px;
+          align-items: start;
+        }
+
+        .field-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script id="bootstrap-data" type="application/json">
+      __BOOTSTRAP_JSON__
+    </script>
+
+    <s-app-nav>
+      <s-link rel="home" href="/app" data-preserve-query>Dashboard</s-link>
+      <s-link href="/app/product-sync" data-preserve-query>Sync prodotti</s-link>
+      <s-link href="/app/customer-sync" data-preserve-query>Sync clienti</s-link>
+    </s-app-nav>
+
+    <s-page title="Sincronizzazioni admin">
+      <s-button slot="secondary-actions" id="reload-action">Ricarica contesto</s-button>
+
+      <div class="content-shell">
+        <div class="stack">
+          <s-banner id="context-banner"></s-banner>
+          <s-banner id="result-banner" class="hidden"></s-banner>
+
+          <section class="panel">
+            <div class="stack">
+              <div>
+                <h2>Contesto shop</h2>
+                <p class="copy">
+                  Shopify passa il dominio shop nella query string. Se il backend trova lo shop
+                  installato, precompila automaticamente <code>shop_id</code> e prova a risolvere
+                  anche l'operatore dal database.
+                </p>
+              </div>
+
+              <div class="field-grid">
+                <s-text-field
+                  id="shop-domain"
+                  label="Shop domain"
+                  autocomplete="off"
+                  disabled
+                ></s-text-field>
+
+                <s-text-field
+                  id="shop-id"
+                  label="Shop ID"
+                  autocomplete="off"
+                  required
+                ></s-text-field>
+              </div>
+
+              <div class="fact" id="operator-card">
+                <strong>Operatore automatico</strong>
+                <span id="operator-summary">Sto risolvendo l'operatore dal backend.</span>
+              </div>
+
+              <div class="actions">
+                <s-button id="reload-context">Risolvi di nuovo</s-button>
+              </div>
+            </div>
+          </section>
+
+          <div class="layout">
+            <section class="panel">
+              <div class="stack">
+                <div>
+                  <h2>Sync prodotti</h2>
+                  <p class="copy">
+                    Accoda una full catalog sync su <code>POST /products/sync/full</code>. Se
+                    disponibile, la richiesta invia anche l'App Bridge ID token.
+                  </p>
+                </div>
+
+                <div class="facts">
+                  <div class="fact">
+                    <strong>Queue</strong>
+                    Job <code>full_catalog_sync</code> sulla queue <code>shopify-sync</code>.
+                  </div>
+                  <div class="fact">
+                    <strong>Prerequisiti</strong>
+                    API, Redis e <code>backend-worker-rust</code> devono essere attivi.
+                  </div>
+                </div>
+
+                <div class="actions">
+                  <s-button id="product-submit" variant="primary">Avvia sync prodotti</s-button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="stack">
+                <div>
+                  <h2>Sync clienti</h2>
+                  <p class="copy">
+                    Accoda una sync completa customer su <code>POST /customers/sync/full</code>
+                    usando lo stesso contesto shop della dashboard embedded.
+                  </p>
+                </div>
+
+                <div class="facts">
+                  <div class="fact">
+                    <strong>Queue</strong>
+                    Job <code>customer_sync</code> sulla queue <code>shopify-sync</code>.
+                  </div>
+                  <div class="fact">
+                    <strong>Prerequisiti</strong>
+                    L'app deve avere un access token Shopify valido per leggere i customer.
+                  </div>
+                </div>
+
+                <div class="actions">
+                  <s-button id="customer-submit" variant="primary">Avvia sync clienti</s-button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="stack">
+              <div>
+                <h3>Risposta API</h3>
+                <p class="copy">
+                  Qui vedi il payload di enqueue ritornato dall'API oppure l'errore ricevuto.
+                </p>
+              </div>
+              <pre id="result-output">Nessuna richiesta eseguita.</pre>
+            </div>
+          </section>
+        </div>
+      </div>
+    </s-page>
+
+    <script>
+      const bootstrap = JSON.parse(
+        document.getElementById("bootstrap-data").textContent.trim(),
+      );
+
+      const query = new URLSearchParams(window.location.search);
+      const currentPath = window.location.pathname;
+      const contextBanner = document.getElementById("context-banner");
+      const resultBanner = document.getElementById("result-banner");
+      const resultOutput = document.getElementById("result-output");
+      const shopDomainField = document.getElementById("shop-domain");
+      const shopIdField = document.getElementById("shop-id");
+      const operatorSummary = document.getElementById("operator-summary");
+      const productSubmit = document.getElementById("product-submit");
+      const customerSubmit = document.getElementById("customer-submit");
+      const reloadContextButton = document.getElementById("reload-context");
+      const reloadAction = document.getElementById("reload-action");
+      const syncButtons = [productSubmit, customerSubmit];
+      let resolvedOperatorId = bootstrap.operator?.id || "";
+      let activeButton = null;
+
+      function preserveQuery(url) {
+        const next = new URL(url, window.location.origin);
+        const search = new URLSearchParams(window.location.search);
+        for (const [key, value] of search.entries()) {
+          next.searchParams.set(key, value);
+        }
+        return next.pathname + next.search;
+      }
+
+      function setBanner(node, { heading, tone, body, hidden }) {
+        node.classList.toggle("hidden", Boolean(hidden));
+        if (hidden) {
+          node.textContent = "";
+          return;
+        }
+
+        node.setAttribute("heading", heading);
+        if (tone) {
+          node.setAttribute("tone", tone);
+        } else {
+          node.removeAttribute("tone");
+        }
+
+        node.innerHTML = "";
+        const message = document.createElement("p");
+        message.textContent = body;
+        node.appendChild(message);
+      }
+
+      function updateResult(payload) {
+        if (typeof payload === "string") {
+          resultOutput.textContent = payload;
+          return;
+        }
+
+        resultOutput.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function operatorSummaryText() {
+        if (bootstrap.operator?.id) {
+          const name =
+            bootstrap.operator.full_name ||
+            bootstrap.operator.email ||
+            bootstrap.operator.id;
+          const email = bootstrap.operator.email ? " - " + bootstrap.operator.email : "";
+          const role = bootstrap.operator.role_name
+            ? " (" + bootstrap.operator.role_name + ")"
+            : "";
+          return name + email + role;
+        }
+
+        return (
+          bootstrap.operator_lookup?.message ||
+          "Nessun operatore attivo trovato per questo shop. Le sync possono partire comunque."
+        );
+      }
+
+      function contextBannerConfig() {
+        const shopStatus = bootstrap.shop_lookup?.status;
+        const operatorStatus = bootstrap.operator_lookup?.status;
+
+        if (shopStatus === "resolved" && operatorStatus === "resolved") {
+          return {
+            heading: "Contesto risolto automaticamente",
+            tone: "success",
+            body: [
+              bootstrap.shop_lookup.message,
+              bootstrap.operator_lookup?.message,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          };
+        }
+
+        if (shopStatus === "not_found") {
+          return {
+            heading: "Shop non trovato nel backend",
+            tone: "warning",
+            body:
+              bootstrap.shop_lookup.message ||
+              "Compila manualmente lo shop ID prima di lanciare una sync.",
+          };
+        }
+
+        if (operatorStatus === "not_found") {
+          return {
+            heading: "Shop risolto",
+            tone: "info",
+            body:
+              "Lo shop e' stato risolto correttamente. Non ho trovato operatori attivi nel database, ma le sync possono essere avviate lo stesso.",
+          };
+        }
+
+        if (shopStatus === "services_unavailable" || operatorStatus === "services_unavailable") {
+          return {
+            heading: "Resolver backend non disponibile",
+            tone: "warning",
+            body:
+              bootstrap.shop_lookup.message ||
+              bootstrap.operator_lookup?.message ||
+              "Il backend non e' riuscito a risolvere il contesto admin.",
+          };
+        }
+
+        return {
+          heading: "Contesto admin incompleto",
+          tone: "info",
+          body:
+            bootstrap.operator_lookup?.message ||
+            bootstrap.shop_lookup?.message ||
+            "Il contesto necessario per le sync non e' ancora completo.",
+        };
+      }
+
+      function updateActionAvailability() {
+        const canRun = Boolean(String(shopIdField.value || "").trim());
+
+        if (activeButton) {
+          syncButtons.forEach((node) => {
+            node.disabled = true;
+            if ("loading" in node) {
+              node.loading = node === activeButton;
+            }
+          });
+          return;
+        }
+
+        syncButtons.forEach((node) => {
+          node.disabled = !canRun;
+          if ("loading" in node) {
+            node.loading = false;
+          }
+        });
+      }
+
+      function setBusy(button, isBusy) {
+        activeButton = isBusy ? button : null;
+        updateActionAvailability();
+      }
+
+      function hydrateFields() {
+        shopDomainField.value = bootstrap.shop_domain || query.get("shop") || "";
+        shopIdField.value = bootstrap.shop_id || query.get("shop_id") || "";
+        operatorSummary.textContent = operatorSummaryText();
+
+        setBanner(contextBanner, contextBannerConfig());
+        updateActionAvailability();
+
+        document.querySelectorAll("[data-preserve-query]").forEach((node) => {
+          node.setAttribute("href", preserveQuery(node.getAttribute("href")));
+        });
+      }
+
+      async function maybeGetIdToken() {
+        if (!window.shopify || typeof window.shopify.idToken !== "function") {
+          return null;
+        }
+
+        try {
+          return await window.shopify.idToken();
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function toast(message, isError) {
+        if (window.shopify?.toast?.show) {
+          window.shopify.toast.show(isError ? "Errore: " + message : message);
+        }
+      }
+
+      async function runSync(button, endpoint, label) {
+        const shopId = String(shopIdField.value || "").trim();
+        const operatorId = String(resolvedOperatorId || "").trim();
+
+        if (!shopId) {
+          setBanner(resultBanner, {
+            heading: "Shop ID mancante",
+            tone: "critical",
+            body: "Serve uno shop ID valido per accodare la sync " + label + ".",
+          });
+          updateResult({
+            error: "missing_shop_context",
+            endpoint,
+            shop_id: shopId,
+            operator_id: operatorId,
+          });
+          toast("Manca lo shop ID per la sync " + label + ".", true);
+          return;
+        }
+
+        setBusy(button, true);
+        setBanner(resultBanner, {
+          heading: "Richiesta in corso",
+          tone: "info",
+          body: "Sto accodando la sync " + label + " sul backend.",
+        });
+
+        if (window.shopify?.loading) {
+          window.shopify.loading(true);
+        }
+
+        try {
+          const idToken = await maybeGetIdToken();
+          const headers = {
+            Accept: "application/json",
+            "x-actor-type": "operator",
+            "x-shop-id": shopId,
+          };
+
+          if (operatorId) {
+            headers["x-operator-id"] = operatorId;
+          }
+
+          if (idToken) {
+            headers.Authorization = "Bearer " + idToken;
+          }
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers,
+            credentials: "same-origin",
+          });
+
+          const bodyText = await response.text();
+          let payload;
+
+          try {
+            payload = bodyText ? JSON.parse(bodyText) : {};
+          } catch (error) {
+            payload = bodyText;
+          }
+
+          updateResult(payload);
+
+          if (!response.ok) {
+            setBanner(resultBanner, {
+              heading: "Sync non accodata",
+              tone: "critical",
+              body: "Il backend ha rifiutato la richiesta di sync " + label + ".",
+            });
+            toast("La sync " + label + " non e' stata accodata.", true);
+            return;
+          }
+
+          setBanner(resultBanner, {
+            heading: "Sync accodata",
+            tone: "success",
+            body: "Il job di sync " + label + " e' stato messo in coda correttamente.",
+          });
+          toast("Sync " + label + " accodata.");
+        } catch (error) {
+          setBanner(resultBanner, {
+            heading: "Errore di rete",
+            tone: "critical",
+            body: "La chiamata al backend non e' andata a buon fine.",
+          });
+          updateResult(String(error));
+          toast("Errore di rete durante la sync " + label + ".", true);
+        } finally {
+          if (window.shopify?.loading) {
+            window.shopify.loading(false);
+          }
+          setBusy(button, false);
+        }
+      }
+
+      productSubmit.addEventListener("click", () => {
+        runSync(productSubmit, "/products/sync/full", "prodotti");
+      });
+      customerSubmit.addEventListener("click", () => {
+        runSync(customerSubmit, "/customers/sync/full", "clienti");
+      });
+      reloadContextButton.addEventListener("click", () => {
+        resolvedOperatorId = bootstrap.operator?.id || "";
+        shopIdField.value = bootstrap.shop_id || "";
+        operatorSummary.textContent = operatorSummaryText();
+        setBanner(resultBanner, { hidden: true });
+        updateResult("Nessuna richiesta eseguita.");
+        updateActionAvailability();
+      });
+      reloadAction.addEventListener("click", () => {
+        window.location.href = preserveQuery(currentPath);
+      });
+      shopIdField.addEventListener("input", updateActionAvailability);
+
+      hydrateFields();
+    </script>
+  </body>
+</html>
